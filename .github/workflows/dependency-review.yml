@@ -1,0 +1,24 @@
+name: Dependency Review
+
+# Fails a pull request that adds a dependency with a known vulnerability of high or critical
+# severity, or under a license outside the allowed list (docs/security-policies.md). It sees the
+# GitHub Actions of the workflows; the Nim dependencies (nimble) are pinned by commit in
+# bearssl_tls.nimble and checked by hand, as docs/security-policies.md says.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  dependency-review:
+    name: Dependency Review
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
+          allow-licenses: MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, MPL-2.0, 0BSD, Unlicense, CC0-1.0

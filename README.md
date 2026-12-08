@@ -52,19 +52,19 @@ the server read 18 bytes: "GET / HTTP/1.1\x0D\x0A\x0D\x0A"
 
 `tests/texample.nim` runs the example and compares its output with this block.
 
-Next: the API is documented in the module itself ([src/bearssl_tls.nim](src/bearssl_tls.nim));
-[nimgrpc's adapters](https://github.com/zystem/nimgrpc/tree/main/src/nimgrpc/h2) drive it over
-blocking sockets and over chronos.
+Next: the same over real sockets, client and server
+([docs/guides/blocking-socket.md](docs/guides/blocking-socket.md)); every name of the API
+([docs/api.md](docs/api.md)).
 
 ## Install
 
 | Way | For |
 |---|---|
-| `requires "https://github.com/zystem/nim-bearssl-tls#<commit or tag>"` in your `.nimble` | a program that uses it; pin a tag or a commit |
+| `requires "https://github.com/zystem/nim-bearssl-tls#v0.1.2"` (a tag, or its commit) in your `.nimble` | a program that uses it; verify the release first ([docs/verifying-releases.md](docs/verifying-releases.md)) |
 | `nimble install https://github.com/zystem/nim-bearssl-tls` | trying it |
-| Without nimble: `--path:` the `src` of a checkout, and `NIM_BEARSSL` (or `--path:`) a checkout of the nim-bearssl fork with its submodule | a build machine with no network |
+| Without nimble: `--path:` the `src` of a checkout, and `NIM_BEARSSL` (or `--path:`) a checkout of the nim-bearssl fork with its submodule | a build machine with no network ([docs/building.md](docs/building.md)) |
 
-There is no release yet: pin a commit.
+Releases: https://github.com/zystem/nim-bearssl-tls/releases, signed and with an SBOM.
 
 ## Words
 
@@ -74,32 +74,28 @@ There is no release yet: pin a commit.
 - **Identity**: our certificate chain and private key (`setIdentity`).
 - **Resumption**: a new connection that reuses a session made earlier and skips the public-key
   work (TLS 1.2 session ids, TLS 1.3 tickets); `setSessionLifetime`.
+- **I/O-free**: the package never touches a socket; your program moves the bytes.
 
 ## Documents
 
+All of them, by what you want to do: [docs/README.md](docs/README.md).
+
 | You want to | Read |
 |---|---|
-| know what it does and does not | this page; the comments of [src/bearssl_tls.nim](src/bearssl_tls.nim) and [src/bearssl_tls/gtls.c](src/bearssl_tls/gtls.c) |
-| run the tests | below |
-| see what changed | [CHANGELOG.md](CHANGELOG.md) |
-| report a problem | [SECURITY.md](SECURITY.md) for anything that weakens TLS; an issue for the rest |
+| know whether it fits | [docs/faq.md](docs/faq.md), [docs/architecture.md](docs/architecture.md), [docs/threat-model.md](docs/threat-model.md) |
+| use it | [docs/guides/blocking-socket.md](docs/guides/blocking-socket.md), [docs/api.md](docs/api.md), [docs/production.md](docs/production.md) |
+| install and build | [docs/building.md](docs/building.md), [docs/supported-versions.md](docs/supported-versions.md), [docs/verifying-releases.md](docs/verifying-releases.md) |
+| fix a problem | [docs/troubleshooting.md](docs/troubleshooting.md) |
+| report a security problem | [SECURITY.md](SECURITY.md) |
+| contribute | [CONTRIBUTING.md](CONTRIBUTING.md), [GOVERNANCE.md](GOVERNANCE.md) |
+| see what changed | [CHANGELOG.md](CHANGELOG.md), [docs/upgrading.md](docs/upgrading.md) |
 
-## Tests
+## Status
 
-```sh
-nimble test    # the tests; each program also writes build/junit/plain/<name>.xml
-nimble asan    # the same under AddressSanitizer, UndefinedBehaviorSanitizer and LeakSanitizer
-nimble lint    # style check and warnings: nothing may be reported
-```
-
-`tools/check_junit.py` reads the XML files with a parser; a missing or unclosed file, a failed
-case or a skipped one is a failure (`nimble asan` lets `twipe` skip: it wraps `free`, which the
-sanitizer owns; `nimble test` runs it). Before `nimble asan` on Linux check that
-`/proc/sys/vm/mmap_rnd_bits` is 28 or less: above that, an AddressSanitizer binary of an older
-libasan crashes at start now and then.
-
-Run on 2026-12-08 on Linux x86-64 (gcc 13.3 for `test`, clang 18 for `asan`, Nim 2.4.0): every test
-passes but one, "a client that allows only 1.3 gets 1.3 from a server that has both": a client
-whose lowest version is TLS 1.3 cannot connect, an error of the BearSSL fork (reported to it on
-2026-12-08). The default range (1.2 and 1.3) and a server with only 1.3 work. Not run: CI, other
-CPUs, other operating systems, against other TLS implementations.
+Version 0.x: the API may still change between minor versions ([docs/upgrading.md](docs/upgrading.md)).
+Every pull request runs the tests (Nim 2.2.12 and 2.4.0, plain and `-std=c99`), the tests under
+AddressSanitizer, UndefinedBehaviorSanitizer and LeakSanitizer, the lint, the coverage of the
+library (at least 80%; 90.7% on 2026-12-09), CodeQL and the DCO check, on Linux x86-64
+([docs/security-policies.md](docs/security-policies.md)). Not run: other CPUs, other operating
+systems, interoperability with other TLS implementations from this repository (the BearSSL fork runs
+those).

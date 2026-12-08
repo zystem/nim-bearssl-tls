@@ -6,6 +6,28 @@ installed copies of one package by version alone, the first one it finds when tw
 commits with one version would let a program build against either. `tests/tversion.nim` checks
 that the version of the newest section is the one in `bearssl_tls.nimble`.
 
+## 0.1.2 (2026-12-09)
+
+The first release with files: a signed source archive, an SBOM and a VEX document. No change of the
+API or of what the library does.
+
+### Added
+- `docs/`: an index by task and kind of page, the API reference (every exported name), a how-to for
+  blocking sockets with `examples/socket.nim`, troubleshooting by message, an FAQ, the architecture,
+  the threat model, the assurance case, the production checklist, building and the dependencies,
+  the security policies, supported versions, upgrading, the roadmap, making and verifying a release.
+- `tests/tdocs.nim`: every exported name has a line in `docs/api.md`, every message of the code one
+  in `docs/troubleshooting.md`, every page of `docs/` is in the index, every relative link of the
+  documents points to a file. `tests/texample.nim` also runs `examples/socket.nim` and compares its
+  output with the how-to.
+- `nimble coverage` (`tools/coverage.py`): statement coverage of the library by the tests, with
+  gcov; the CI fails under 80% (90.7% on 2026-12-09).
+- Workflows: CodeQL on gtls.c (`tools/build_gtls.py` builds it alone with `-Werror`), the DCO check
+  of every commit (`tools/check_dco.py`), Dependency Review, Scorecard, and the release
+  (`tools/release_files.py`: archive, SBOM, VEX; keyless signatures and build provenance).
+- `CONTRIBUTING.md`, `GOVERNANCE.md` (two maintainers), `CODE_OF_CONDUCT.md`, `DCO.md`; `SECURITY.md`
+  with the timeframe of disclosure and what is supported; `vex/bearssl_tls.openvex.json`.
+
 ## 0.1.1 (2026-12-09)
 
 ### Added

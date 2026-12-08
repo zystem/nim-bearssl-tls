@@ -1,4 +1,4 @@
-version       = "0.1.1"
+version       = "0.1.2"
 author        = "zystem"
 description   = "I/O-free TLS 1.3 and 1.2 client and server on BearSSL (the zystem/BearSSL fork)"
 license       = "MIT"
@@ -14,7 +14,7 @@ from std/strutils import join
 
 const tests = ["tests/tengine.nim", "tests/tpeerid.nim", "tests/tmemory.nim",
                "tests/tcryptoimpl.nim", "tests/twipe.nim", "tests/texample.nim",
-               "tests/tversion.nim"]
+               "tests/tversion.nim", "tests/tdocs.nim"]
 
 proc runAll(flags, tag: string; allowSkip = "") =
   # A nimcache per flag set and program: Nim reuses a C object built with other flags (tmemory and
@@ -53,7 +53,8 @@ task asan, "Run the tests under AddressSanitizer, UndefinedBehaviorSanitizer and
          allowSkip = "twipe")
 
 task lint, "Style (NEP-1) and warnings: nothing may be reported":
-  var files = @["src/bearssl_tls.nim", "src/bearssl_tls/peerid.nim", "examples/inmemory.nim"]
+  var files = @["src/bearssl_tls.nim", "src/bearssl_tls/peerid.nim", "examples/inmemory.nim",
+                "examples/socket.nim"]
   for t in tests: files.add t
   var bad = 0
   for f in files:
@@ -64,3 +65,8 @@ task lint, "Style (NEP-1) and warnings: nothing may be reported":
       inc bad
   if bad > 0: quit "lint: " & $bad & " file(s) fail"
   echo "lint: ", files.len, " files clean"
+
+task coverage, "Statement coverage of the library by the tests (fails under 80%)":
+  # tools/coverage.py builds every test program with gcov, runs it and counts the lines of
+  # src/bearssl_tls.nim, src/bearssl_tls/peerid.nim and src/bearssl_tls/gtls.c.
+  exec "python3 -I tools/coverage.py"

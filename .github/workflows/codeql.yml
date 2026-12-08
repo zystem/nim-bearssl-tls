@@ -1,0 +1,43 @@
+name: CodeQL
+
+# Static analysis of the C part (src/bearssl_tls/gtls.c). CodeQL has no Nim analyser: the Nim part
+# is checked by `nimble lint` (warnings and style) and by the tests under the sanitizers (ci.yml).
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "23 5 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    name: Analyze (c-cpp)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jiro4989/setup-nim-action@08957181dc5baf5f8446497598f798020a03e66a # v2.5.1
+        with:
+          nim-version: "2.4.0"
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      # the BearSSL headers come with the pinned nim-bearssl, before the traced build
+      - run: nimble install -y --depsOnly
+      - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          languages: c-cpp
+          build-mode: manual
+      # only gtls.c is compiled in the traced build, so only our C is analysed (not BearSSL, not
+      # the C that Nim generates)
+      - name: Build gtls.c
+        run: python3 -I tools/build_gtls.py
+      - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          category: "/language:c-cpp"
