@@ -5,9 +5,9 @@ license       = "MIT"
 srcDir        = "src"
 installExt    = @["nim", "c"]
 
-# nim-bearssl with TLS 1.3: the fork zystem/nim-bearssl, pinned to a commit (BearSSL 36bfe17).
+# nim-bearssl with TLS 1.3: the fork zystem/nim-bearssl 0.3.1.2 (BearSSL v0.6.1-tls13.2), pinned.
 requires "nim >= 2.2.12",
-         "https://github.com/zystem/nim-bearssl#33b8f42c6eb45944141e6885d6f1680ca8065f5b"
+         "https://github.com/zystem/nim-bearssl#167852df633d8bdf8076a2365966fd10ed330b74"
 
 from std/os import splitFile
 from std/strutils import join

@@ -1,0 +1,93 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    # `nimble test` runs every test program twice: as it is and under -std=c99. Each program
+    # writes JUnit XML; tools/check_junit.py reads it, and a missing or unclosed file fails.
+    name: tests (Nim ${{ matrix.nim }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        # the oldest Nim that bearssl_tls.nimble allows, and the current stable one
+        nim: ["2.2.12", "2.4.0"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jiro4989/setup-nim-action@08957181dc5baf5f8446497598f798020a03e66a # v2.5.1
+        with:
+          nim-version: ${{ matrix.nim }}
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: nimble install -y --depsOnly
+      - run: nimble test
+      - name: Keep the JUnit XML
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: junit-test-nim-${{ matrix.nim }}
+          path: build/junit/
+          if-no-files-found: error
+
+  sanitizers:
+    # AddressSanitizer, UndefinedBehaviorSanitizer and LeakSanitizer (`nimble asan`). twipe wraps
+    # `free`, which the sanitizer owns here: it may skip in this job only and runs in `test`.
+    name: sanitizers (ASan, UBSan, LSan)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The runner's kernel has vm.mmap_rnd_bits=32: an ASan binary then crashes at start now and
+      # then (AddressSanitizer:DEADLYSIGNAL without end). 28 is the value ASan works with.
+      - name: ASan-compatible mmap_rnd_bits
+        run: sudo sysctl -w vm.mmap_rnd_bits=28
+      - uses: jiro4989/setup-nim-action@08957181dc5baf5f8446497598f798020a03e66a # v2.5.1
+        with:
+          nim-version: "2.4.0"
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: nimble install -y --depsOnly
+      - run: nimble asan
+      - name: Keep the JUnit XML
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: junit-asan
+          path: build/junit/
+          if-no-files-found: error
+
+  lint:
+    name: style and warnings (nimble lint)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jiro4989/setup-nim-action@08957181dc5baf5f8446497598f798020a03e66a # v2.5.1
+        with:
+          nim-version: "2.4.0"
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: nimble install -y --depsOnly
+      - run: nimble lint
+
+  # The one check that branch protection requires: it passes only when every job above passed,
+  # so a job added later is covered without a change to the protection.
+  ci-ok:
+    name: CI result
+    if: always()
+    needs: [test, sanitizers, lint]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Every job passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: python3 -c "import os,sys; r=os.environ['RESULTS'].split(); print(r); sys.exit(any(x!='success' for x in r))"
