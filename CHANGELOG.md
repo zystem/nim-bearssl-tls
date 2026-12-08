@@ -16,6 +16,14 @@
   `tools/check_junit.py`; `tests/tengine.nim` (versions, ALPN, names, client certificates and
   resumption with 1.3 and 1.2, in memory); `tests/texample.nim` (the README's try-it).
 
+### Fixed
+- `gtls.c` asks for POSIX (`_POSIX_C_SOURCE 200809L`) before its includes. Under a strict
+  `-std=c99`, which the yyjson package puts on every C file of a program, `strdup` and
+  `clock_gettime` were not declared: `strdup` was taken to return an int, its pointer was cut to
+  32 bits, and `addTrustedCa` crashed (SIGSEGV). Found with nim-kubeclient, which uses yyjson.
+  `nimble test` now runs the tests a second time with `--passC:-std=c99`; without the fix
+  `tengine` crashes there.
+
 ### Known problems
 - A client that allows only TLS 1.3 (`setVersions(tls13, tls13)`) cannot connect: the fork's
   client sends its first record with version 0x0304. Reported to the fork on 2026-12-08; the test
