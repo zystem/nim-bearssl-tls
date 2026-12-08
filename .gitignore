@@ -1,0 +1,8 @@
+/build/
+/nimcache/
+/tests/*
+!/tests/*.nim
+!/tests/*.cfg
+!/tests/certs/
+/examples/*
+!/examples/*.nim
