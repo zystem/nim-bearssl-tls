@@ -30,6 +30,13 @@
  *     that made the call (`g_err`), because connections are made from a configuration that other
  *     threads use at the same time. Read it right after the call that failed, on the same thread.
  */
+/* strdup, clock_gettime and CLOCK_MONOTONIC are POSIX, not C99: under a strict -std=c99 they are
+ * not declared, `strdup` is then taken to return an int, and the pointer it returns is cut to 32
+ * bits (a crash in gtls_conf_add_ca). A program may put -std=c99 on all its C files: the yyjson
+ * package does, with {.passC.}. Asking for POSIX here declares them whatever the -std. */
+#ifndef _POSIX_C_SOURCE
+#define _POSIX_C_SOURCE 200809L
+#endif
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

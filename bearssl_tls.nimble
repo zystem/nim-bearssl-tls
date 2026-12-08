@@ -38,8 +38,11 @@ proc runAll(flags, tag: string; allowSkip = "") =
   exec "python3 tools/check_junit.py " & allow & dir & " " & names.join(" ")
   if failed > 0: quit $failed & " test program(s) failed"
 
-task test, "Run the tests":
+task test, "Run the tests, as they are and under -std=c99":
   runAll("", "plain")
+  # A strict -std=c99 on every C file, as the yyjson package puts there with {.passC.}: gtls.c
+  # must declare what it uses from POSIX itself (strdup cut to an int crashed in addTrustedCa).
+  runAll("--passC:-std=c99", "c99")
 
 task asan, "Run the tests under AddressSanitizer, UndefinedBehaviorSanitizer and LeakSanitizer":
   runAll("-d:useMalloc --debugger:native " &
