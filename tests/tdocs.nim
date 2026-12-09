@@ -112,11 +112,20 @@ proc relativeLinks(text: string): seq[string] =
       result.add text[i + 2 ..< j]
     i = text.find("](", i + 2)
 
+proc isOurDocument(rel: string): bool =
+  ## A Markdown file of this repository, not of what a build or a tool put in the tree: build
+  ## output, nimcache, and hidden directories other than .github (the CI's setup-nim unpacks Nim,
+  ## with its own documents, into .nim_runtime).
+  if not rel.endsWith(".md"): return false
+  let dirs = rel.split(DirSep)[0 ..< ^1]
+  if dirs.len > 0 and dirs[0] in ["build", "nimcache"]: return false
+  for d in dirs:
+    if d.startsWith(".") and d != ".github": return false
+  true
+
 proc markdownFiles(): seq[string] =
   for f in walkDirRec(root, relative = true):
-    if f.endsWith(".md") and not f.startsWith("build") and not f.startsWith("nimcache") and
-       not f.startsWith(".git"):
-      result.add f
+    if f.isOurDocument: result.add f
 
 suite "the scanners":
   test "they read what they must and nothing else":
@@ -137,6 +146,11 @@ suite "the scanners":
     check literalPrefix("bad size %d ") == "bad size"
     check withoutFences("a```x](y)```b") == "ab"
     check relativeLinks("[a](b.md) [c](d e) [f](g#h)") == @["b.md", "g#h"]
+    check "README.md".isOurDocument and ("docs" / "api.md").isOurDocument
+    check (".github" / "PULL_REQUEST_TEMPLATE.md").isOurDocument
+    check not (".nim_runtime" / "doc" / "x.md").isOurDocument
+    check not ("build" / "x.md").isOurDocument and not ("nimcache" / "x.md").isOurDocument
+    check not ("docs" / "api.txt").isOurDocument
 
 suite "the documents":
   test "every exported name has a line in docs/api.md":
