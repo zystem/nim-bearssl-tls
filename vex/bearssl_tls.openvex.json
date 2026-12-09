@@ -1,0 +1,8 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://github.com/zystem/nim-bearssl-tls/vex/bearssl_tls",
+  "author": "zystem",
+  "timestamp": "2026-12-09T00:00:00Z",
+  "version": 1,
+  "statements": []
+}

@@ -1,0 +1,76 @@
+# Verifying a release
+
+How-to: check that the files of a release are what this repository's release workflow built, before
+you use them. A release that fails any check must not be used; report it as in
+[SECURITY.md](../SECURITY.md).
+
+Every release (a tag `v*`) is built by [`.github/workflows/release.yml`](../.github/workflows/release.yml)
+on a GitHub-hosted runner, after the whole CI passed again on the tag; never by hand.
+
+## The files of release vX.Y.Z
+
+| File | What it is | Checked with |
+|---|---|---|
+| `bearssl_tls-X.Y.Z.tar.gz` | the sources at the tag (`git archive`) | `.sha256`, `cosign verify-blob`, `gh attestation verify` |
+| `bearssl_tls-X.Y.Z.tar.gz.sha256` | its SHA-256 | — |
+| `bearssl_tls.spdx.json` | the software bill of materials (SPDX 2.3): this package, the nim-bearssl fork and the BearSSL fork, each at the commit it is built from | `cosign verify-blob` |
+| `bearssl_tls.openvex.json` | the VEX document: known vulnerabilities of what is shipped that do or do not affect it ([security-policies.md](security-policies.md)) | `cosign verify-blob` |
+| `*.sigstore.json` | a keyless signature bundle for each of the three files above | — |
+
+A program that uses nimble does not need the archive: pinning the tag or its commit gives the same
+sources. Verify the tag then (below), or compare the archive's content with your checkout.
+
+## Integrity
+
+```bash
+sha256sum -c bearssl_tls-X.Y.Z.tar.gz.sha256
+```
+
+## Who built it
+
+The signature is keyless (sigstore): the certificate names the workflow that signed, and a public
+log records it. The expected identity is the release workflow of `zystem/nim-bearssl-tls` on a tag
+`v*`; the issuer is GitHub Actions.
+
+```bash
+cosign verify-blob \
+  --bundle bearssl_tls-X.Y.Z.tar.gz.sigstore.json \
+  --certificate-identity-regexp '^https://github.com/zystem/nim-bearssl-tls/\.github/workflows/release\.yml@refs/tags/v' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  bearssl_tls-X.Y.Z.tar.gz
+```
+
+The same for `bearssl_tls.spdx.json` and `bearssl_tls.openvex.json` with their bundles. The build
+provenance attestation (SLSA) of the archive says from which commit and workflow run it was made:
+
+```bash
+gh attestation verify bearssl_tls-X.Y.Z.tar.gz -R zystem/nim-bearssl-tls
+```
+
+The SBOM and the VEX document have the signature only; `gh attestation verify` answers "Not Found"
+for them, and that is expected.
+
+## The tag
+
+The tag `vX.Y.Z` is an annotated tag signed with the SSH key of the maintainer who made the
+release. The keys:
+
+| Maintainer | Key | Fingerprint |
+|---|---|---|
+| `zystem` | `ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHPp5WWSw0xFjlzPEtln90NY8dc7MUvkun/14yTINPM/` | `SHA256:lW4afK66UsIcTD4xXiwz2vutEsLvEYqYk+pTx+MuPHo` |
+
+The key is also published on https://github.com/zystem.keys. A maintainer adds their own key here
+when they first make a release ([releasing.md](releasing.md)). To check a tag:
+
+```bash
+echo "10708003+zystem@users.noreply.github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHPp5WWSw0xFjlzPEtln90NY8dc7MUvkun/14yTINPM/" > allowed_signers
+git -c gpg.ssh.allowedSignersFile=allowed_signers tag -v vX.Y.Z
+```
+
+It prints `Good "git" signature for 10708003+zystem@users.noreply.github.com with ED25519 key SHA256:lW4afK66UsIcTD4xXiwz2vutEsLvEYqYk+pTx+MuPHo`.
+Without `gpg.ssh.allowedSignersFile`, `git tag -v` prints nothing about the signature: that does
+not mean the tag is unsigned.
+
+## Runs
+
+Not run yet: no release has been made with this workflow. The first release records its run here.

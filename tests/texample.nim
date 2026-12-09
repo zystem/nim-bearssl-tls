@@ -1,29 +1,40 @@
-## The try-it of the README: examples/inmemory.nim is built and run, and what it prints must be
-## the ```text block that follows the run command in README.md.
+## The examples of the documents are built and run, and what they print must be the ```text block
+## that follows their run command: examples/inmemory.nim in README.md (the try-it), and
+## examples/socket.nim in docs/guides/blocking-socket.md.
 
 import ./junit
 import std/[unittest, os, osproc, strutils]
 
 const root = currentSourcePath.parentDir.parentDir
 
-proc readmeOutput(): string =
-  ## The lines of the first ```text block after `examples/inmemory.nim` in README.md.
-  let readme = readFile(root / "README.md")
-  let at = readme.find("examples/inmemory.nim\n```")
-  doAssert at >= 0, "README: no run command of the example"
-  let start = readme.find("```text\n", at)
-  doAssert start >= 0, "README: no output block after the run command"
-  let stop = readme.find("```", start + 8)
-  readme[start + 8 ..< stop].strip
+proc docOutput(doc, example: string): string =
+  ## The lines of the first ```text block after the run command of `example` in `doc`.
+  let text = readFile(root / doc)
+  let at = text.find(example & "\n```")
+  doAssert at >= 0, doc & ": no run command of " & example
+  let start = text.find("```text\n", at)
+  doAssert start >= 0, doc & ": no output block after the run command"
+  let stop = text.find("```", start + 8)
+  text[start + 8 ..< stop].strip
 
-suite "the README's try-it":
+proc runExample(name: string): tuple[output: string, ok: bool] =
+  let exe = root / "build" / name
+  let build = execCmdEx("nim c --hints:off --nimcache:" & quoteShell(root / "nimcache" / ("texample_" & name)) &
+                        " -o:" & quoteShell(exe) & " " & quoteShell(root / "examples" / (name & ".nim")),
+                        workingDir = root)
+  checkpoint build.output
+  if build.exitCode != 0: return ("", false)
+  let run = execCmdEx(quoteShell(exe), workingDir = root)
+  checkpoint run.output
+  (run.output.strip, run.exitCode == 0)
+
+suite "the examples of the documents":
   test "the example prints what the README shows":
-    let exe = root / "build" / "inmemory"
-    let build = execCmdEx("nim c --hints:off --nimcache:" & quoteShell(root / "nimcache" / "texample") &
-                          " -o:" & quoteShell(exe) & " " & quoteShell(root / "examples" / "inmemory.nim"),
-                          workingDir = root)
-    checkpoint build.output
-    check build.exitCode == 0
-    let run = execCmdEx(quoteShell(exe), workingDir = root)
-    check run.exitCode == 0
-    check run.output.strip == readmeOutput()
+    let (output, ok) = runExample("inmemory")
+    check ok
+    check output == docOutput("README.md", "examples/inmemory.nim")
+
+  test "the socket example prints what the how-to shows":
+    let (output, ok) = runExample("socket")
+    check ok
+    check output == docOutput("docs/guides/blocking-socket.md", "examples/socket.nim")
