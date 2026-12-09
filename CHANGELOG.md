@@ -6,6 +6,20 @@ installed copies of one package by version alone, the first one it finds when tw
 commits with one version would let a program build against either. `tests/tversion.nim` checks
 that the version of the newest section is the one in `bearssl_tls.nimble`.
 
+## 0.1.3 (2026-12-09)
+
+A TLS 1.3 client no longer stalls against a server that sends two NewSessionTicket messages in one
+record. No change of the API.
+
+### Fixed
+- The pin is now zystem/nim-bearssl ce8ff94 (0.3.1.4, BearSSL release v0.6.1-tls13.4). Before it, the
+  engine read the first handshake message of a record after the handshake and then took no more
+  input: `pushRecords` returned 0 for ever, with no error. grpc-java (Netty) sends two tickets in
+  one record, so a client of this package stalled against it in TLS 1.3 (TLS 1.2 was not affected;
+  found by nimgrpc's interoperability run on 2026-12-09). The BearSSL fix has its own test, with
+  two tickets in one record and with messages split across records.
+- The release also brings in BearSSL v0.6.1-tls13.3: X25519MLKEM768, off by default.
+
 ## 0.1.2 (2026-12-09)
 
 The first release with files: a signed source archive, an SBOM and a VEX document. No change of the
