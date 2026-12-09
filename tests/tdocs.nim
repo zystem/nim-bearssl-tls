@@ -2,24 +2,80 @@
 ## exported name has a line in docs/api.md, every message of the code one in
 ## docs/troubleshooting.md, every page of docs/ is in docs/README.md, and every relative link of the
 ## Markdown files points to a file.
+##
+## No regular expressions: std/re loads libpcre at run time, which a machine need not have (the
+## Ubuntu 24.04 runner has none). The small scanners below do the same work with strutils.
 
 import ./junit
-import std/[unittest, os, strutils, re]
+import std/[unittest, os, strutils]
 
 const root = currentSourcePath.parentDir.parentDir
+const identChars = {'A'..'Z', 'a'..'z', '0'..'9', '_'}
+
+proc hasWord(s, word: string): bool =
+  ## `word` appears in `s` with no identifier character on either side.
+  var i = s.find(word)
+  while i >= 0:
+    let before = i == 0 or s[i - 1] notin identChars
+    let after = i + word.len >= s.len or s[i + word.len] notin identChars
+    if before and after: return true
+    i = s.find(word, i + 1)
 
 proc inBackticks(doc, name: string): bool =
-  ## `name` appears as a word inside a `...` span of `doc`.
-  doc.contains(re("`[^`\\n]*\\b" & name & "\\b[^`\\n]*`"))
+  ## `name` appears as a word inside a `...` span of `doc` (a span does not cross a line).
+  for line in doc.splitLines:
+    let parts = line.split('`')
+    for k in countup(1, parts.len - 2, 2):   # odd parts lie between two backticks
+      if parts[k].hasWord(name): return true
+
+proc identAt(s: string, i: int): string =
+  var j = i
+  while j < s.len and s[j] in identChars: inc j
+  s[i ..< j]
+
+proc exportedName(line: string): string =
+  ## The name a line exports with `*` (a proc, a type, a constant, a field), or "".
+  var s = line.strip(trailing = false)
+  for kw in ["proc", "func", "template", "iterator", "macro"]:
+    if s.startsWith(kw & " "):
+      s = s[kw.len .. ^1].strip(trailing = false)
+      let quoted = s.startsWith("`")
+      let name = s.identAt(ord(quoted))
+      let rest = ord(quoted) + name.len + ord(quoted)
+      if name.len > 0 and rest < s.len and s[rest] == '*': return name
+      return ""
+  if s.len == 0 or s[0] notin {'A'..'Z', 'a'..'z'}: return ""
+  let name = s.identAt(0)
+  if name.len >= s.len or s[name.len] != '*': return ""
+  let rest = s[name.len + 1 .. ^1].strip(trailing = false)
+  if rest.len > 0 and rest[0] in {':', '=', '{'}: name else: ""
 
 proc exportedNames(file: string): seq[string] =
-  ## Names marked with `*`: procs, types, constants, fields.
   for line in lines(root / file):
-    var m: array[1, string]
-    if line.match(re"^\s*(?:proc|func|template|iterator|macro)\s+`?([A-Za-z0-9_]+)`?\*", m) or
-       line.match(re"^\s*([A-Za-z][A-Za-z0-9_]*)\*\s*[:=]", m) or
-       line.match(re"^\s*([A-Za-z][A-Za-z0-9_]*)\*\s*\{", m):
-      if m[0] notin result: result.add m[0]
+    let name = exportedName(line)
+    if name.len > 0 and name notin result: result.add name
+
+proc literalAfter(line, opener: string): string =
+  ## The string literal that follows `opener` (after blanks), or "".
+  let i = line.find(opener)
+  if i < 0: return ""
+  let rest = line[i + opener.len .. ^1].strip(trailing = false)
+  if not rest.startsWith("\""): return ""
+  let close = rest.find('"', 1)
+  if close <= 1: "" else: rest[1 ..< close]
+
+proc reasonLiterals(line: string): seq[string] =
+  ## Literals that begin with "TLS" or "peer ", scanned left to right without overlap.
+  var i = line.find('"')
+  while i >= 0 and i + 1 < line.len:
+    let body = line[i + 1 .. ^1]
+    let close = line.find('"', i + 1)
+    if close < 0: break
+    if body.startsWith("TLS") or body.startsWith("peer "):
+      result.add line[i + 1 ..< close]
+      i = line.find('"', close + 1)
+    else:
+      i = close
 
 proc literalPrefix(lit: string): string =
   ## The fixed part of a message: up to a printf conversion, without trailing blanks.
@@ -31,24 +87,56 @@ proc codeMessages(): seq[string] =
   ## literals that are reasons of a failed session ("TLS...", "peer ...").
   var found: seq[string]
   for line in lines(root / "src/bearssl_tls/gtls.c"):
-    var m: array[1, string]
-    if line.find(re"(?:strcpy\(g_err,|snprintf\(g_err, sizeof g_err,)\s*""([^""]+)""", m) >= 0:
-      found.add literalPrefix(m[0])
+    for opener in ["strcpy(g_err,", "snprintf(g_err, sizeof g_err,"]:
+      found.add literalPrefix(line.literalAfter(opener))
   for line in lines(root / "src/bearssl_tls.nim"):
-    var m: array[1, string]
-    if line.find(re"newException\(TlsError,\s*""([^""]+)""", m) >= 0:
-      found.add literalPrefix(m[0])
-    for lit in line.findAll(re("\"(?:TLS|peer )[^\"]*\"")):
-      found.add literalPrefix(lit[1 .. ^2])
+    found.add literalPrefix(line.literalAfter("newException(TlsError,"))
+    for lit in reasonLiterals(line):
+      found.add literalPrefix(lit)
   for msg in found:
     if msg.len > 0 and msg notin result:
       result.add msg
+
+proc withoutFences(text: string): string =
+  ## The text outside ``` fences: a fenced block holds code such as `cast[string](got)`.
+  let parts = text.split("```")
+  for k in countup(0, parts.high, 2): result.add parts[k]
+
+proc relativeLinks(text: string): seq[string] =
+  ## The targets of the Markdown links `](target)`: no blank inside, closed by `)`.
+  var i = text.find("](")
+  while i >= 0:
+    var j = i + 2
+    while j < text.len and text[j] notin {')', ' ', '\t', '\n', '\r'}: inc j
+    if j > i + 2 and j < text.len and text[j] == ')':
+      result.add text[i + 2 ..< j]
+    i = text.find("](", i + 2)
 
 proc markdownFiles(): seq[string] =
   for f in walkDirRec(root, relative = true):
     if f.endsWith(".md") and not f.startsWith("build") and not f.startsWith("nimcache") and
        not f.startsWith(".git"):
       result.add f
+
+suite "the scanners":
+  test "they read what they must and nothing else":
+    check exportedName("proc newTlsConfig*(): TlsConfig =") == "newTlsConfig"
+    check exportedName("  proc `==`*(a, b: X): bool") == ""
+    check exportedName("func `alpn`*(t: TlsConn): string") == "alpn"
+    check exportedName("proc inner(x: int) =") == ""
+    check exportedName("  subject*: string") == "subject"
+    check exportedName("  TlsConn* = ref object") == "TlsConn"
+    check exportedName("  CipherOrder* {.pure.} = enum") == "CipherOrder"
+    check exportedName("  x * y: int") == ""
+    check "`foo(bar)` and".inBackticks("bar")
+    check not "`foobar` and".inBackticks("bar")
+    check not "bar `x`".inBackticks("bar")
+    check not "`a\nbar`".inBackticks("bar")
+    check "x(strcpy(g_err, \"no key\"));".literalAfter("strcpy(g_err,") == "no key"
+    check reasonLiterals("""f("TLS a", "x", "peer b") & "peer" """) == @["TLS a", "peer b"]
+    check literalPrefix("bad size %d ") == "bad size"
+    check withoutFences("a```x](y)```b") == "ab"
+    check relativeLinks("[a](b.md) [c](d e) [f](g#h)") == @["b.md", "g#h"]
 
 suite "the documents":
   test "every exported name has a line in docs/api.md":
@@ -77,10 +165,8 @@ suite "the documents":
   test "every relative link of the documents points to a file":
     var n = 0
     for f in markdownFiles():
-      # links in prose only: a fenced code block holds code such as `cast[string](got)`
-      let text = readFile(root / f).replace(re"(?s)```.*?```", "")
-      for link in text.findAll(re"\]\(([^)\s]+)\)"):
-        var target = link[2 .. ^2]
+      for link in readFile(root / f).withoutFences.relativeLinks:
+        var target = link
         if target.startsWith("http://") or target.startsWith("https://") or
            target.startsWith("mailto:") or target.startsWith("#"):
           continue
