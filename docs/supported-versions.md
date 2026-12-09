@@ -9,8 +9,8 @@ minor; anything older gets none.
 
 | Release | Date | Status |
 |---|---|---|
-| **0.1.2** | 2026-12-09 | supported: the latest |
-| 0.1.1, 0.1.0 | 2026-12-09, 2026-12-08 | not released as files (versions on `main` only): use 0.1.2 |
+| **0.1.3** | 2026-12-09 | supported: the latest |
+| 0.1.2, 0.1.1, 0.1.0 | 2026-12-09, 2026-12-09, 2026-12-08 | not released as files (versions on `main` only): use 0.1.3 |
 
 ## What it runs on
 
@@ -19,8 +19,8 @@ minor; anything older gets none.
 | Nim | 2.2.12, 2.4.0 | later 2.x |
 | OS and CPU | Linux x86-64 (Ubuntu 24.04) | other Linux CPUs, other POSIX systems with pthreads |
 | C compiler | gcc 13 (tests, sanitizers), the compiler of the runner | clang |
-| nim-bearssl | the fork zystem/nim-bearssl at the pinned commit (0.3.1.2) | — |
-| BearSSL | the fork zystem/BearSSL, release v0.6.1-tls13.2 | — |
+| nim-bearssl | the fork zystem/nim-bearssl at the pinned commit (0.3.1.4) | — |
+| BearSSL | the fork zystem/BearSSL, release v0.6.1-tls13.4 | — |
 
 Windows is not supported: gtls.c uses POSIX threads and `clock_gettime`.
 

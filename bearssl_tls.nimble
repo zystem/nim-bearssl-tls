@@ -1,13 +1,13 @@
-version       = "0.1.2"
+version       = "0.1.3"
 author        = "zystem"
 description   = "I/O-free TLS 1.3 and 1.2 client and server on BearSSL (the zystem/BearSSL fork)"
 license       = "MIT"
 srcDir        = "src"
 installExt    = @["nim", "c"]
 
-# nim-bearssl with TLS 1.3: the fork zystem/nim-bearssl 0.3.1.2 (BearSSL v0.6.1-tls13.2), pinned.
+# nim-bearssl with TLS 1.3: the fork zystem/nim-bearssl 0.3.1.4 (BearSSL v0.6.1-tls13.4), pinned.
 requires "nim >= 2.2.12",
-         "https://github.com/zystem/nim-bearssl#167852df633d8bdf8076a2365966fd10ed330b74"
+         "https://github.com/zystem/nim-bearssl#ce8ff94f2482322ea9ca684f1d456af994ea67bb"
 
 from std/os import splitFile
 from std/strutils import join
