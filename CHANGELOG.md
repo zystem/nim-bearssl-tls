@@ -13,6 +13,8 @@ Documents only. No change of the code or the API; the last release with files is
 ### Changed
 - The README shows the OpenSSF Best Practices badge of the project
   ([17956](https://www.bestpractices.dev/projects/17956)).
+- `docs/roadmap.md` says that the four items under "Next" are intended for the twelve months from
+  2026-12-10, and that the post-quantum key exchange is already in the pinned BearSSL fork.
 - `docs/supported-versions.md` lists 0.1.5.
 
 ## 0.1.4 (2026-12-10)
