@@ -73,4 +73,9 @@ not mean the tag is unsigned.
 
 ## Runs
 
-Not run yet: no release has been made with this workflow. The first release records its run here.
+| Release | Date | What was run | Result |
+|---|---|---|---|
+| 0.1.3 | 2026-12-10 | the release workflow on tag `v0.1.3` (commit 411348f; CI on the tag, archive, SBOM, VEX, signatures, provenance, GitHub release); then on Linux x86-64: `sha256sum -c`, `cosign verify-blob` of the archive, the SBOM and the VEX, `gh attestation verify` of the archive, `git tag -v` with the key above | all passed. `gh attestation verify` printed nothing and exited with 0; its output was not read |
+
+Not run: a check by someone other than the maintainer who made the release; a rebuild of the archive
+to compare it byte for byte.

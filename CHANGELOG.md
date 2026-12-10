@@ -6,6 +6,14 @@ installed copies of one package by version alone, the first one it finds when tw
 commits with one version would let a program build against either. `tests/tversion.nim` checks
 that the version of the newest section is the one in `bearssl_tls.nimble`.
 
+## 0.1.4 (2026-12-10)
+
+Documents only. No change of the code or the API; the last release with files is still 0.1.3.
+
+### Changed
+- `docs/verifying-releases.md` records the first real run of the release checks (0.1.3).
+- `docs/supported-versions.md` says that 0.1.3 was released as files and what 0.1.4 is.
+
 ## 0.1.3 (2026-12-09)
 
 A TLS 1.3 client no longer stalls against a server that sends two NewSessionTicket messages in one
