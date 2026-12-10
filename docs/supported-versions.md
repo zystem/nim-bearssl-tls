@@ -9,7 +9,7 @@ minor; anything older gets none.
 
 | Release | Date | Status |
 |---|---|---|
-| 0.1.4 | 2026-12-10 | on `main` only, documents only, not tagged: the code is that of 0.1.3 |
+| 0.1.5, 0.1.4 | 2026-12-10 | on `main` only, documents only, not tagged: the code is that of 0.1.3 |
 | **0.1.3** | 2026-12-09 | supported: the latest release (files, signed tag `v0.1.3`) |
 | 0.1.2, 0.1.1, 0.1.0 | 2026-12-09, 2026-12-09, 2026-12-08 | not released as files (versions on `main` only): use 0.1.3 |
 

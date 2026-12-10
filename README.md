@@ -1,5 +1,7 @@
 # bearssl_tls
 
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17956/badge)](https://www.bestpractices.dev/projects/17956)
+
 TLS 1.3 and 1.2 for Nim, client and server, on BearSSL, without I/O: your program moves the bytes
 between a connection object and its socket, so the same code works with threads and blocking
 sockets, with an event loop (chronos, asyncdispatch), or with no socket at all.
