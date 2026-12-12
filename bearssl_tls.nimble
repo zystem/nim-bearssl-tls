@@ -1,4 +1,4 @@
-version       = "0.1.5"
+version       = "0.1.6"
 author        = "zystem"
 description   = "I/O-free TLS 1.3 and 1.2 client and server on BearSSL (the zystem/BearSSL fork)"
 license       = "MIT"
@@ -13,7 +13,7 @@ from std/os import splitFile
 from std/strutils import join
 
 const tests = ["tests/tengine.nim", "tests/tpeerid.nim", "tests/tmemory.nim",
-               "tests/tcryptoimpl.nim", "tests/twipe.nim", "tests/texample.nim",
+               "tests/tcryptoimpl.nim", "tests/tmultimsg.nim", "tests/twipe.nim", "tests/texample.nim",
                "tests/tversion.nim", "tests/tdocs.nim"]
 
 proc runAll(flags, tag: string; allowSkip = "") =

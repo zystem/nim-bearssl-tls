@@ -24,7 +24,7 @@ nimble test               # every test program, plain and under -std=c99
 ```text
 tengine: 35 cases, 0 failed, 0 skipped: ok
 ...
-junit: 8 programs, 62 cases, 0 with problems
+junit: 9 programs, 67 cases, 0 with problems
 ```
 
 Each program writes JUnit XML to `build/junit/<run>/<program>.xml`, and `tools/check_junit.py`
