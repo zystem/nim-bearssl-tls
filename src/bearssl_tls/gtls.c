@@ -1259,19 +1259,39 @@ static size_t probe_ticket(unsigned char *d, unsigned char tag) {
     return u;
 }
 
-size_t gtls_probe_tickets(gtls_conn *t, int count, unsigned char *out, size_t cap) {
+/* `ku` 0: only the tickets. 1 or 2: a KeyUpdate follows them in the same record (1: nothing asked of
+ * the peer, 2: the peer must answer), and the sending key of this connection is changed as a real
+ * sender would after it (the engine did not send the KeyUpdate itself). 3: a KeyUpdate comes first
+ * and a ticket after it, which RFC 8446 forbids (a KeyUpdate ends its record); the key is not
+ * changed. */
+int br_ssl_engine_tls13_key_update(br_ssl_engine_context *cc, int for_input);
+
+size_t gtls_probe_tickets(gtls_conn *t, int count, int ku, unsigned char *out, size_t cap) {
     unsigned char buf[1024];
     size_t a = 5, b = sizeof buf, n = 0, len;
     unsigned char *rec;
     int i;
     br_ssl_engine_context *e = t->eng;
-    if (br_ssl_engine_get_version(e) != BR_TLS13 || count < 1 || count > 8) return 0;
+    static const unsigned char kuhead[4] = {24, 0, 0, 1};     /* KeyUpdate, length 1 */
+    if (br_ssl_engine_get_version(e) != BR_TLS13 || count < 1 || count > 8 || ku < 0 || ku > 3)
+        return 0;
     e->out.vtable13->max_plaintext(&e->out.vtable13, &a, &b);
+    if (ku == 3) {
+        memcpy(buf + a, kuhead, 4);
+        buf[a + 4] = 0;
+        n = 5;
+    }
     for (i = 0; i < count; i++) n += probe_ticket(buf + a + n, (unsigned char)(0x10 * (i + 1)));
+    if (ku == 1 || ku == 2) {
+        memcpy(buf + a + n, kuhead, 4);
+        buf[a + n + 4] = (unsigned char)(ku - 1);
+        n += 5;
+    }
     len = n;
     rec = e->out.vtable13->encrypt(&e->out.vtable13, 22, buf + a, &len);
     if (len > cap) return 0;
     memcpy(out, rec, len);
+    if ((ku == 1 || ku == 2) && !br_ssl_engine_tls13_key_update(e, 0)) return 0;
     return len;
 }
 #endif

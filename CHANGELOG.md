@@ -6,6 +6,19 @@ installed copies of one package by version alone, the first one it finds when tw
 commits with one version would let a program build against either. `tests/tversion.nim` checks
 that the version of the newest section is the one in `bearssl_tls.nimble`.
 
+## 0.1.7 (2026-12-12)
+
+Tests only. No change of the API or of what a program built without `-d:gtlsProbe` does.
+
+### Added
+- `tests/tmultimsg.nim`: a KeyUpdate after one or two tickets in the same record, asking nothing
+  and asking for an answer, with AES-GCM and ChaCha20-Poly1305: the client changes its keys, answers
+  when asked, and data goes both ways under the new keys. A message after a KeyUpdate in the same
+  record is refused (BR_ERR_UNEXPECTED, "TLS error 10"). `ticketRecord` takes `keyUpdate` for it
+  and changes the sending key of the server end the way a real sender would. Against the previous
+  pin (BearSSL v0.6.1-tls13.2) every KeyUpdate case fails, and with the current pin they pass:
+  2026-12-12. This closes the "not run" of 0.1.6.
+
 ## 0.1.6 (2026-12-12)
 
 A test for the stall that 0.1.3 fixed. No change of the API or of what a program built without

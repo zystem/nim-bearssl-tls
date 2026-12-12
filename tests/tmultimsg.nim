@@ -84,6 +84,35 @@ suite "several handshake messages in one record":
         check c.feedAll(rec2, piece)
         check dataBothWays(c, s)
 
+  for order in [coAesGcmFirst, coChaChaFirst]:
+    for (count, ku, what) in [(1, 1, "a ticket, then a KeyUpdate that asks nothing"),
+                              (2, 1, "two tickets, then a KeyUpdate that asks nothing"),
+                              (1, 2, "a ticket, then a KeyUpdate that asks for an answer"),
+                              (2, 2, "two tickets, then a KeyUpdate that asks for an answer")]:
+      test what & " in one record (" & $order & ")":
+        let (c, s) = session(order)
+        check c.version == tls13
+        let rec = s.ticketRecord(count, keyUpdate = ku)
+        check rec.len > 0
+        check c.feedAll(rec, 4096)
+        pump(c, s)                # the answer to a KeyUpdate that asked for one
+        check not c.isClosed
+        # the client changed its receiving key, and, if asked, its sending key too: data goes both
+        # ways under the new keys, then again
+        check dataBothWays(c, s)
+        check dataBothWays(c, s)
+        check not c.isClosed and not s.isClosed
+
+  test "a message after a KeyUpdate in the same record is refused":
+    let (c, s) = session(coAesGcmFirst)
+    let rec = s.ticketRecord(1, keyUpdate = 3)
+    check rec.len > 0
+    discard c.feedAll(rec, 4096)
+    pump(c, s)
+    check c.isClosed
+    check c.errorMessage == "TLS error 10"      # BR_ERR_UNEXPECTED
+    check not dataBothWays(c, s)
+
   test "one ticket per record, the way OpenSSL sends them, is the control":
     let (c, s) = session(coAesGcmFirst)
     for _ in 0 ..< 3:
@@ -101,4 +130,6 @@ suite "several handshake messages in one record":
     let (c3, s3) = session(coAuto)
     check s3.ticketRecord(0).len == 0
     check s3.ticketRecord(9).len == 0
+    check s3.ticketRecord(1, keyUpdate = 4).len == 0
+    check s.ticketRecord(1, keyUpdate = 1).len == 0
     check c3.version == tls13
