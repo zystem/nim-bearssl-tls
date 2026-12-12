@@ -96,5 +96,7 @@ At most 1000 names of each kind are kept.
 
 ## Compile-time switches
 
-None the user needs. `-d:gtlsProbe` exists for `tests/tcryptoimpl.nim` only (it adds
-`implementationOf`, which says which BearSSL implementation of a primitive a connection uses).
+None the user needs. `-d:gtlsProbe` exists for `tests/tcryptoimpl.nim` and `tests/tmultimsg.nim`
+only. It adds `implementationOf`, which says which BearSSL implementation of a primitive a
+connection uses, and `ticketRecord`, which makes a record of NewSessionTicket messages with the
+sending keys of a TLS 1.3 server connection. Do not use them in a program.

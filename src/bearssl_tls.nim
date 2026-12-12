@@ -423,3 +423,11 @@ when defined(gtlsProbe):
   # Tests only (tests/tcryptoimpl.nim, which also compiles gtls.c with -DGTLS_PROBE).
   proc gtls_probe(t: GtlsConnP; what: cstring): cstring {.importc, cdecl.}
   proc implementationOf*(t: TlsConn; what: string): string = $gtls_probe(t.raw, what.cstring)
+  proc gtls_probe_tickets(t: GtlsConnP; count: cint; outp: pointer; cap: csize_t): csize_t
+    {.importc, cdecl.}
+  proc ticketRecord*(t: TlsConn; count: int): seq[byte] =
+    ## Tests only (tests/tmultimsg.nim): one record made with the sending keys of this TLS 1.3
+    ## server, holding `count` NewSessionTicket messages. Empty if it cannot be made.
+    result = newSeq[byte](2048)
+    let n = gtls_probe_tickets(t.raw, count.cint, result[0].addr, csize_t(result.len)).int
+    result.setLen(n)

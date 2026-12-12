@@ -6,6 +6,21 @@ installed copies of one package by version alone, the first one it finds when tw
 commits with one version would let a program build against either. `tests/tversion.nim` checks
 that the version of the newest section is the one in `bearssl_tls.nimble`.
 
+## 0.1.6 (2026-12-12)
+
+A test for the stall that 0.1.3 fixed. No change of the API or of what a program built without
+`-d:gtlsProbe` does.
+
+### Added
+- `tests/tmultimsg.nim`: a client takes one record that holds 1, 2, 3 or 8 NewSessionTicket
+  messages (RFC 8446, section 5.1; grpc-java sends two), also when the record arrives in pieces
+  of 1, 7 or 64 bytes, with AES-GCM and with ChaCha20-Poly1305, and then still takes data both
+  ways and a second such record; one ticket per record (what OpenSSL sends) is the control. The
+  record is made with the sending keys of the server end of the session by a probe of gtls.c
+  (`ticketRecord`, only with `-d:gtlsProbe` and `-DGTLS_PROBE`, like `implementationOf`). Run
+  against the previous pin (nim-bearssl 167852d, BearSSL v0.6.1-tls13.2) it fails in every case
+  with more than one ticket, and the control passes: 2026-12-12.
+
 ## 0.1.5 (2026-12-10)
 
 Documents only. No change of the code or the API; the last release with files is still 0.1.3.

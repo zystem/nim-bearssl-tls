@@ -1239,6 +1239,41 @@ const char *gtls_probe(gtls_conn *t, const char *what) {
     }
     return "unknown";
 }
+
+/* Tests only (tests/tmultimsg.nim): one record of the handshake type, made with the sending keys
+ * of this connection (a TLS 1.3 server after its handshake, with nothing of its own half sent),
+ * that holds `count` NewSessionTicket messages (RFC 8446, section 5.1 allows several handshake
+ * messages in one record; grpc-java sends two). The record goes to `out`; the result is its
+ * length, 0 if this is not a TLS 1.3 connection, `count` is not 1 to 8 or `cap` is too small. */
+static size_t probe_ticket(unsigned char *d, unsigned char tag) {
+    size_t u = 0;
+    unsigned char k;
+    d[u++] = 4; d[u++] = 0; d[u++] = 0; d[u++] = 61;             /* NewSessionTicket, length */
+    d[u++] = 0; d[u++] = 0; d[u++] = 0x1C; d[u++] = 0x20;        /* lifetime */
+    d[u++] = 1; d[u++] = 2; d[u++] = 3; d[u++] = 4;              /* age add */
+    d[u++] = 8;                                                  /* nonce length */
+    for (k = 0; k < 8; k++) d[u++] = (unsigned char)(tag + k);
+    d[u++] = 0; d[u++] = 40;                                     /* ticket length */
+    for (k = 0; k < 40; k++) d[u++] = (unsigned char)(tag ^ k);
+    d[u++] = 0; d[u++] = 0;                                      /* no extensions */
+    return u;
+}
+
+size_t gtls_probe_tickets(gtls_conn *t, int count, unsigned char *out, size_t cap) {
+    unsigned char buf[1024];
+    size_t a = 5, b = sizeof buf, n = 0, len;
+    unsigned char *rec;
+    int i;
+    br_ssl_engine_context *e = t->eng;
+    if (br_ssl_engine_get_version(e) != BR_TLS13 || count < 1 || count > 8) return 0;
+    e->out.vtable13->max_plaintext(&e->out.vtable13, &a, &b);
+    for (i = 0; i < count; i++) n += probe_ticket(buf + a + n, (unsigned char)(0x10 * (i + 1)));
+    len = n;
+    rec = e->out.vtable13->encrypt(&e->out.vtable13, 22, buf + a, &len);
+    if (len > cap) return 0;
+    memcpy(out, rec, len);
+    return len;
+}
 #endif
 
 /* ------------------------------------------------------------------ pump */
