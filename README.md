@@ -13,7 +13,7 @@ protocols of your choice, and can require client certificates.
 
 **Do not use it** when you need: a ready HTTPS client (this is the layer under one); revocation
 by CRL or OCSP (there is a deny list of certificate fingerprints instead); TLS 1.1 or older; a
-platform other than Linux (only Linux x86-64 has been run); a stable API (the version is 0.x).
+platform other than Linux (only Linux x86-64 and arm64 have been run); a stable API (the version is 0.x).
 
 It is the TLS layer of [nimgrpc](https://github.com/zystem/nimgrpc), taken out of it so that
 other programs share it. BearSSL comes from the fork
@@ -97,7 +97,7 @@ All of them, by what you want to do: [docs/README.md](docs/README.md).
 Version 0.x: the API may still change between minor versions ([docs/upgrading.md](docs/upgrading.md)).
 Every pull request runs the tests (Nim 2.2.12 and 2.4.0, plain and `-std=c99`), the tests under
 AddressSanitizer, UndefinedBehaviorSanitizer and LeakSanitizer, the lint, the coverage of the
-library (at least 80%; 90.7% on 2026-12-09), CodeQL and the DCO check, on Linux x86-64
+library (at least 80%; 90.7% on 2026-12-09), CodeQL and the DCO check, on Linux x86-64; the tests and the sanitizers also run on Linux arm64
 ([docs/security-policies.md](docs/security-policies.md)). Not run: other CPUs, other operating
 systems, interoperability with other TLS implementations from this repository (the BearSSL fork runs
 those).

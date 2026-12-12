@@ -41,7 +41,7 @@ About 33 KiB of buffer plus the BearSSL contexts, some 40 KiB for a client; meas
 about 37 KiB per end after the handshake.
 
 **Which platforms?**
-Linux x86-64 is built and tested in CI ([supported-versions.md](supported-versions.md)). Other
+Linux x86-64 and arm64 are built and tested in CI ([supported-versions.md](supported-versions.md)). Other
 POSIX systems are likely to work and are not tested.
 
 **Which Nim?**

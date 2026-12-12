@@ -18,8 +18,8 @@ minor; anything older gets none.
 | | Tested in CI | Expected to work, not tested |
 |---|---|---|
 | Nim | 2.2.12, 2.4.0 | later 2.x |
-| OS and CPU | Linux x86-64 (Ubuntu 24.04) | other Linux CPUs, other POSIX systems with pthreads |
-| C compiler | gcc 13 (tests, sanitizers), the compiler of the runner | clang |
+| OS and CPU | Linux x86-64 (Ubuntu 24.04); Linux arm64 (Ubuntu 24.04: the tests and the sanitizers, with Nim 2.4.0 only) | other Linux CPUs, other POSIX systems with pthreads |
+| C compiler | gcc 13 (tests, sanitizers on x86-64), clang (sanitizers on arm64), the compiler of the runner | other versions of clang |
 | nim-bearssl | the fork zystem/nim-bearssl at the pinned commit (0.3.1.4) | — |
 | BearSSL | the fork zystem/BearSSL, release v0.6.1-tls13.4 | — |
 

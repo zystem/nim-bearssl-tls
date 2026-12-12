@@ -6,6 +6,21 @@ installed copies of one package by version alone, the first one it finds when tw
 commits with one version would let a program build against either. `tests/tversion.nim` checks
 that the version of the newest section is the one in `bearssl_tls.nimble`.
 
+## 0.1.8 (2026-12-12)
+
+CI on arm64. No change of the code or the API.
+
+### Added
+- The job "tests (arm64, plain)" runs `nimble test` (plain and `-std=c99`) and "tests (arm64,
+  asan)" runs `nimble asan` with clang, both on `ubuntu-24.04-arm` and both part of "CI result".
+  Nim 2.4.0 for arm64 comes from `tools/install_nim_arm64.py` (standard library only; the SHA-256
+  is checked before unpacking). First run 2026-12-12: 9 programs, 76 cases (plain) and 75 cases
+  (asan), 0 with problems. On that CPU BearSSL picks other code than on x86-64:
+  `br_aes_ct64_ctr_vtable` for AES (no AES-NI), `br_ghash_ctmul64`, `br_chacha20_ct_run`,
+  `br_poly1305_ctmulq`, `br_ec_p256_m64`; `tests/tcryptoimpl.nim` passes with them.
+- Not run on arm64: coverage and lint (x86-64 only), interoperability with other TLS
+  implementations.
+
 ## 0.1.7 (2026-12-12)
 
 Tests only. No change of the API or of what a program built without `-d:gtlsProbe` does.
