@@ -66,6 +66,41 @@ jobs:
           path: build/junit/
           if-no-files-found: error
 
+  arm64:
+    # The other CPU a program is likely to meet: BearSSL picks other implementations of the
+    # primitives there (docs/building.md). The sanitizers use clang: gcc's AddressSanitizer on this
+    # runner stops catching stack-use-after-return after some thousand calls and gets slow
+    # (measured 2026-12-03, libasan 14.2.0), so a gcc run would pass without checking.
+    name: tests (arm64, ${{ matrix.mode }})
+    runs-on: ubuntu-24.04-arm
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [plain, asan]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # nim-lang.org has no linux arm64 binary: Nim 2.4.0 built from its source by zystem/Nim
+      - name: Nim for arm64
+        run: python3 -I tools/install_nim_arm64.py
+      - run: nimble install -y --depsOnly
+      - name: nimble test
+        if: matrix.mode == 'plain'
+        run: nimble test
+      - name: nimble asan (clang)
+        if: matrix.mode == 'asan'
+        env:
+          BEARSSL_TLS_FLAGS: --cc:clang
+        run: nimble asan
+      - name: Keep the JUnit XML
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: junit-arm64-${{ matrix.mode }}
+          path: build/junit/
+          if-no-files-found: error
+
   lint:
     name: style and warnings (nimble lint)
     runs-on: ubuntu-24.04
@@ -112,7 +147,7 @@ jobs:
   ci-ok:
     name: CI result
     if: always()
-    needs: [test, sanitizers, lint, coverage]
+    needs: [test, sanitizers, arm64, lint, coverage]
     runs-on: ubuntu-24.04
     steps:
       - name: Every job passed
