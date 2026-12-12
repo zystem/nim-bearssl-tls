@@ -64,5 +64,5 @@ your program
 - One TLS session per `TlsConn`; no renegotiation (BearSSL refuses it for TLS 1.2; TLS 1.3 has none).
 - No CRL or OCSP: revocation is the deny list (`denyCertificate`) and short session lifetimes.
 - Client certificates and chains up to 128 KiB.
-- Linux is the platform that is built and tested (x86-64 in CI). The C uses POSIX threads and
+- Linux is the platform that is built and tested (x86-64 and arm64 in CI). The C uses POSIX threads and
   `clock_gettime`.

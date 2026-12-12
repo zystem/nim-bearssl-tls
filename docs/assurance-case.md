@@ -47,4 +47,4 @@ certificate; and the package does not leave the secrets it holds in memory it fr
   reviewed by its author and fixed after findings (wiping that the optimizer dropped, found
   2026-11-21).
 - The fork's TLS 1.3 code is newer and less tested by others than upstream BearSSL.
-- Platforms other than Linux x86-64 are not tested in CI.
+- Platforms other than Linux x86-64 and arm64 are not tested in CI.

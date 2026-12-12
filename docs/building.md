@@ -11,6 +11,13 @@ dependencies are and how they are chosen is at the end.
 - For `nimble coverage`: Python 3 and `gcov` of the same gcc. For `nimble asan`: gcc or clang with
   the sanitizers, and `vm.mmap_rnd_bits` of 28 or less (see below).
 
+**arm64.** nim-lang.org has no Nim binary for Linux arm64. CI uses Nim 2.4.0 built from its source
+by [zystem/Nim](https://github.com/zystem/Nim) (release `arm64-nim-2.4.0`); `tools/install_nim_arm64.py`
+downloads it, checks its SHA-256 and puts it on the PATH. The sanitizers there run with
+`BEARSSL_TLS_FLAGS=--cc:clang`: gcc's AddressSanitizer on that runner stops catching
+stack-use-after-return after some thousand calls (measured 2026-12-03), so a gcc run would pass
+without checking.
+
 ## Steps
 
 ```sh

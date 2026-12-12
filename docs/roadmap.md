@@ -1,7 +1,7 @@
 # Roadmap
 
 Explanation: what is planned, and what was considered and not done. Nothing here is a promise of a
-date, but the four items under "Next" are what the maintainer intends to do in the twelve months
+date, but the items under "Next" are what the maintainer intends to do in the twelve months
 from 2026-12-10 (that is, in 2027); a delay is written here, and an item dropped moves to
 "Considered and not done" with the reason.
 
@@ -11,7 +11,6 @@ from 2026-12-10 (that is, in 2027); a delay is written here, and an item dropped
   since v0.6.1-tls13.3, off by default, and the pin carries it since 0.1.3; what is left is an
   option of the configuration, off by default, like the fork's, with its tests and its page in
   [api.md](api.md).
-- **CI on arm64**, where BearSSL picks other implementations of the primitives.
 - **A fuzz target** for `parsePeerCert` and for the handshake fed with random records.
 - **An example with chronos**, run by a test like the blocking one.
 
