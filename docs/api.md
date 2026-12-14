@@ -23,6 +23,7 @@ file.
 | `TlsConfig` | Trust anchors, our identity and the policy, shared by many connections. A `ref`; see "Configuration" for when it may change and how threads share it. |
 | `TlsConn` | One TLS session, client or server. A `ref`; driven by one thread at a time. |
 | `TlsVersion` | `tlsNone` (before the handshake is done), `tls12` (0x0303), `tls13` (0x0304). |
+| `KeyExchangeGroup` | The group of the key exchange: `kxNone`, `kxSecp256r1`, `kxSecp384r1`, `kxSecp521r1`, `kxX25519`, `kxX25519Mlkem768` (the post-quantum hybrid, named `X25519MLKEM768`), `kxOther`. `$` gives the IANA name. |
 | `CipherOrder` | `coAuto` (default: AES-GCM first on a CPU with AES-NI and PCLMULQDQ, ChaCha20-Poly1305 first elsewhere), `coAesGcmFirst`, `coChaChaFirst`. All three offer the same suites; only the order differs. |
 | `PeerIdentity` | What `parsePeerCert` read from a certificate (module `bearssl_tls/peerid`). |
 
@@ -44,6 +45,8 @@ running connection keeps the configuration it was made with alive (counted with 
 | `setVersions(c, min = tls12, max = tls13)` | The TLS versions a connection may use. A client offers the highest, a server takes the highest both have. `setVersions(tls13, tls13)` refuses peers without TLS 1.3. | 1.2 to 1.3 | `tlsNone`, `min` above `max`; in use |
 | `setSessionLifetime(c, seconds)` | How long a session may be resumed (TLS 1.2 session ids, TLS 1.3 tickets). 0 turns resumption off. A resumed session is not checked against the certificate again, so this is also how long a revoked certificate still works for a peer that already has a session. | `defaultSessionLifetime` = 600 seconds | in use |
 | `requireClientCert(c, on = true)` | Server: refuse clients without a certificate that chains to a trust anchor of `c`. | off | in use |
+| `enableMlkem768(c, on = true)` | Offer the hybrid key exchange X25519MLKEM768 (TLS 1.3, post-quantum) and prefer it: a client offers it next to X25519, a server takes it when the client lists it. A peer without it gets the groups of before. About 22 KiB of memory for each connection while it is on, wiped after the handshake. Does nothing when the configuration allows TLS 1.2 only. Does not lower a `requireHybridGroup`. | off | in use |
+| `requireHybridGroup(c, on = true)` | Turns `enableMlkem768` on, and a session that did not agree X25519MLKEM768 fails: after the handshake `checkPeer` raises and no data moves (a session of the server that refuses it is final). A TLS 1.2 session has no hybrid group, so it fails too: build such a configuration with `setVersions(tls13, tls13)`. | off | in use |
 | `denyCertificate(c, sha256Fingerprint)` | Refuse a peer whose chain holds the certificate with this SHA-256 fingerprint (64 hex digits, colons allowed; as `openssl x509 -fingerprint -sha256` prints it and as `PeerIdentity.fingerprint` has it). The package's answer to revocation: it reads no CRL and asks no OCSP responder. | empty list | not a fingerprint; in use |
 | `freeze(c)` | Ends the building now (the setters raise from then on). | — | never |
 | `share(c): TlsConfig` | Another `TlsConfig` object for the same configuration, for another thread: a Nim `ref` must not be copied between threads. Ends the building. | — | never |
@@ -66,6 +69,7 @@ running connection keeps the configuration it was made with alive (counted with 
 | `close(t)` | Starts a clean close: a close_notify alert is queued; send it with `pullRecords`. | never |
 | `errorMessage(t): string` | Why the session failed, in words; "TLS session closed" for a clean close. | never |
 | `version(t): TlsVersion` | The version in use once the handshake is done; `tlsNone` before. | never |
+| `keyExchangeGroup(t): KeyExchangeGroup` | The group of the key exchange, once the handshake is done; `kxNone` before that and for a TLS 1.2 session that was resumed (it made no key exchange). A resumed TLS 1.3 session has the group of its new key exchange. | never |
 | `alpn(t): string` | The ALPN protocol selected; "" without one, and before the handshake is done. | never |
 | `resumed(t): bool` | After the handshake: the session was resumed, not made afresh. | never |
 | `peerCert(t): seq[byte]` | Server with client certificates: the DER of the client's certificate, once the peer is verified (also on a resumed session). Empty otherwise. | never |

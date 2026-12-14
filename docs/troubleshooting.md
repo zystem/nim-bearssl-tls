@@ -41,6 +41,8 @@ From `checkPeer`, `pullApp` or `errorMessage`, once the handshake failed.
 | `TLS: certificate expired or not yet valid` | A certificate of the chain is outside its validity. | Renew it; check the clocks of both ends. |
 | `TLS: the client presented no certificate` | The server requires a client certificate (`requireClientCert`) and the client sent none. | Give the client an identity (`tlsClientConfig(ca, chain, key)`). |
 | `TLS: the peer presented no certificate` | The peer sent an empty certificate message. | As above. |
+| `TLS: the key exchange is not the post-quantum hybrid group X25519MLKEM768 (it is ...)` | `requireHybridGroup` is on and the session agreed another group (the peer does not have the hybrid group, or the session is TLS 1.2). | Turn `enableMlkem768` on at the peer and allow TLS 1.3, or turn `requireHybridGroup` off. |
+| `cannot turn on X25519MLKEM768` | The work area of the hybrid group could not be allocated, or the engine refused it (out of memory). | Free memory; each connection needs about 22 KiB while the group is on. |
 | `peer did not present a trusted certificate` | The handshake ended, but the peer did not authenticate as the configuration requires. | As for the two above. |
 | `TLS: the peer's certificate is on the deny list` | A certificate of the peer's chain has a fingerprint given to `denyCertificate`. | Intended: that certificate was revoked by you. |
 | `TLS: certificate exceeds a limit (a client certificate of more than 128 KiB)` | A certificate (or chain) larger than the engine takes. | Use a smaller certificate. |

@@ -6,6 +6,34 @@ installed copies of one package by version alone, the first one it finds when tw
 commits with one version would let a program build against either. `tests/tversion.nim` checks
 that the version of the newest section is the one in `bearssl_tls.nimble`.
 
+## 0.2.0 (2026-12-14)
+
+The key-exchange group of a connection can be read, and the post-quantum hybrid group
+X25519MLKEM768 can be turned on and required. New API; nothing changes for a program that does
+not call it.
+
+### Added
+- `enableMlkem768(c)`: the hybrid key exchange X25519MLKEM768 (TLS 1.3), offered and preferred.
+  Off by default, like the engine's own setting. About 22 KiB of memory for each connection while
+  it is on, wiped after the handshake.
+- `requireHybridGroup(c)`: turns it on, and a session that did not agree it fails in `checkPeer`
+  (a TLS 1.2 session too: it has no hybrid group).
+- `keyExchangeGroup(t)` and `KeyExchangeGroup`: the group agreed (x25519, secp256r1, secp384r1,
+  secp521r1, X25519MLKEM768), for an audit line.
+- `tests/tgroup.nim`: 17 cases (default groups, both ends on, one end only, client certificate,
+  TLS 1.2 only, resumption, 30 sessions in a row, the requirement from each end, TLS 1.2 refused,
+  the requirement not lowered, setters refused once in use).
+- Not run: interoperability of the hybrid group with another TLS implementation; the groups
+  SecP256r1MLKEM768 and SecP384r1MLKEM1024 (the engine does not have them).
+
+## 0.1.11 (2026-12-14)
+
+Documents only. No change of the code or the API.
+
+### Changed
+- `docs/roadmap.md`: "ALPN that accepts a client with none" moved from "Next" to "Considered and
+  not done": requiring ALPN is the defence against ALPACA.
+
 ## 0.1.10 (2026-12-14)
 
 Documents only. No change of the code or the API.

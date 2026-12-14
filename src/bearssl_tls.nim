@@ -38,6 +38,8 @@ proc gtls_conf_add_ca(c: GtlsConfP; pem: ptr byte; len: csize_t): clong
 proc gtls_conf_set_identity(c: GtlsConfP; chain: ptr byte; chainLen: csize_t;
                             key: ptr byte; keyLen: csize_t): cint
 proc gtls_conf_require_client_cert(c: GtlsConfP; on: cint): cint
+proc gtls_conf_set_mlkem(c: GtlsConfP; mode: cint): cint
+proc gtls_conf_mlkem(c: GtlsConfP): cint
 proc gtls_conf_deny_cert(c: GtlsConfP; sha256: ptr byte): cint
 proc gtls_cert_denied(t: GtlsConnP): cint
 proc gtls_conf_set_cipher_order(c: GtlsConfP; order: cint): cint
@@ -52,6 +54,7 @@ proc gtls_client_new(c: GtlsConfP; serverName: cstring; alpn: cstringArray;
 proc gtls_server_new(c: GtlsConfP; alpn: cstringArray; alpnNum: csize_t): GtlsConnP
 proc gtls_free(t: GtlsConnP)
 proc gtls_state(t: GtlsConnP): cuint
+proc gtls_group(t: GtlsConnP): cint
 proc gtls_last_error(t: GtlsConnP): cint
 proc gtls_push_records(t: GtlsConnP; data: ptr byte; len: csize_t): csize_t
 proc gtls_pull_records(t: GtlsConnP; data: ptr byte; cap: csize_t): csize_t
@@ -91,7 +94,18 @@ type
     peer: PeerState
     why: string       ## psFailed: the reason
     protocols: seq[string] ## the ALPN protocols of this connection; empty: no ALPN
+    needHybrid: bool  ## the configuration requires the hybrid group X25519MLKEM768
   TlsConn* = ref TlsConnObj
+
+  KeyExchangeGroup* = enum
+    ## The group of the key exchange of a connection (`keyExchangeGroup`).
+    kxNone = "none"                ## the handshake is not done, or a TLS 1.2 session was resumed
+    kxSecp256r1 = "secp256r1"
+    kxSecp384r1 = "secp384r1"
+    kxSecp521r1 = "secp521r1"
+    kxX25519 = "x25519"
+    kxX25519Mlkem768 = "X25519MLKEM768"   ## the post-quantum hybrid group
+    kxOther = "other"
 
   TlsVersion* = enum
     ## A version of TLS. `tlsNone` is what `version` says before the handshake is done.
@@ -208,6 +222,25 @@ proc requireClientCert*(c: TlsConfig; on = true) =
   c.checkBuilding()
   if gtls_conf_require_client_cert(c.raw, cint(on)) != 0: c.checkBuilding()
 
+proc enableMlkem768*(c: TlsConfig; on = true) =
+  ## Offer the hybrid key exchange X25519MLKEM768 (TLS 1.3, post-quantum) and prefer it: a client
+  ## offers it next to X25519, a server takes it when the client lists it. Off by default. A peer
+  ## that does not have it gets the groups it had before, unless `requireHybridGroup` is on. It
+  ## needs about 22 KiB of memory for each connection while it is on, wiped after the handshake.
+  ## It does nothing for a configuration that allows TLS 1.2 only. Raises TlsError once the
+  ## configuration is in use.
+  c.checkBuilding()
+  if gtls_conf_mlkem(c.raw) == 2: return      # a requirement is not lowered by this call
+  if gtls_conf_set_mlkem(c.raw, cint(on)) != 0: c.checkBuilding()
+
+proc requireHybridGroup*(c: TlsConfig; on = true) =
+  ## Turns `enableMlkem768` on and makes a session that did not agree X25519MLKEM768 fail: after
+  ## the handshake `checkPeer` raises, and no data moves. This holds for a TLS 1.2 session too
+  ## (it has no hybrid group), so a configuration that must be post-quantum is built with
+  ## `setVersions(tls13, tls13)`. Off by default. Raises TlsError once the configuration is in use.
+  c.checkBuilding()
+  if gtls_conf_set_mlkem(c.raw, if on: 2 else: 0) != 0: c.checkBuilding()
+
 proc denyCertificate*(c: TlsConfig; sha256Fingerprint: string) =
   ## A peer that presents the certificate with this SHA-256 fingerprint (of its DER) is refused in
   ## the handshake: its own certificate or any other of the chain it sends. The fingerprint is 64
@@ -266,7 +299,7 @@ proc newClientTls*(c: TlsConfig; serverName: string; alpn: openArray[string]): T
   let raw = gtls_client_new(c.raw, serverName.cstring, names, csize_t(alpn.len))
   if names != nil: deallocCStringArray(names)   # the C side keeps copies
   if raw.isNil: c.fail("client session")
-  TlsConn(raw: raw, protocols: @alpn)
+  TlsConn(raw: raw, protocols: @alpn, needHybrid: gtls_conf_mlkem(c.raw) == 2)
 
 proc newServerTls*(c: TlsConfig; alpn: openArray[string]): TlsConn =
   ## A server session. `alpn` is what the server accepts, in its order of preference (at most 8
@@ -276,7 +309,7 @@ proc newServerTls*(c: TlsConfig; alpn: openArray[string]): TlsConn =
   let raw = gtls_server_new(c.raw, names, csize_t(alpn.len))
   if names != nil: deallocCStringArray(names)
   if raw.isNil: c.fail("server session")
-  TlsConn(raw: raw, protocols: @alpn)
+  TlsConn(raw: raw, protocols: @alpn, needHybrid: gtls_conf_mlkem(c.raw) == 2)
 
 # ---------------------------------------------------------------- pump
 
@@ -317,6 +350,19 @@ proc version*(t: TlsConn): TlsVersion =
   of 0x0304: tls13
   else: tlsNone
 
+proc keyExchangeGroup*(t: TlsConn): KeyExchangeGroup =
+  ## The group of the key exchange, once the handshake is done (IANA's named groups); `kxNone`
+  ## before that, and for a TLS 1.2 session that was resumed (no key exchange was made). A TLS 1.3
+  ## session that was resumed has the group of its new key exchange.
+  case gtls_group(t.raw)
+  of 0: kxNone
+  of 23: kxSecp256r1
+  of 24: kxSecp384r1
+  of 25: kxSecp521r1
+  of 29: kxX25519
+  of 4588: kxX25519Mlkem768
+  else: kxOther
+
 proc alpn*(t: TlsConn): string =
   ## The ALPN protocol the handshake selected; "" without one, and before the handshake is done.
   let p = gtls_alpn(t.raw)
@@ -332,6 +378,10 @@ proc settle(t: TlsConn) =
     if t.protocols.len > 0 and t.alpn notin t.protocols:
       t.peer = psFailed
       t.why = t.alpnFailure
+    elif t.needHybrid and t.keyExchangeGroup != kxX25519Mlkem768:
+      t.peer = psFailed
+      t.why = "TLS: the key exchange is not the post-quantum hybrid group X25519MLKEM768 (it is " &
+              $t.keyExchangeGroup & ")"
     elif gtls_peer_ok(t.raw) == 0:
       t.peer = psFailed
       t.why = if gtls_cert_denied(t.raw) != 0: "TLS: the peer's certificate is on the deny list"
