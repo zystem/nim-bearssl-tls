@@ -6,6 +6,14 @@ installed copies of one package by version alone, the first one it finds when tw
 commits with one version would let a program build against either. `tests/tversion.nim` checks
 that the version of the newest section is the one in `bearssl_tls.nimble`.
 
+## 0.3.5 (2026-12-14)
+
+Documents only. No change of the code or the API.
+
+### Changed
+- `docs/verifying-releases.md`: the checks of the release 0.3.4 (run on 2026-12-14), and what was
+  not run.
+
 ## 0.3.4 (2026-12-14)
 
 Documents only. No change of the code or the API. This is the version that is released (a tag
