@@ -20,6 +20,12 @@ from 2026-12-10 (that is, in 2027); a delay is written here, and an item dropped
   offers no ALPN (Go's `net/http` client with its own `tls.Config` sends none). A setting is
   wanted that selects `h2` or `http/1.1` when offered and lets a client that offers neither
   connect; the default stays as it is. Asked for by the same server, 2026-12-14.
+- **A client certificate that is asked for and not required**: today `requireClientCert(false)`
+  means the server never asks, and `true` means it refuses a client without one. A mode is wanted
+  where the server asks, verifies a certificate that is shown (and `peerCert` returns it), and lets
+  a client that shows none complete the handshake (`peerCert` empty), so that one listener serves
+  both kinds of clients; the program then decides what a client without a certificate may do. The
+  default stays as it is. Asked for by the same server, 2026-12-14.
 - **A fuzz target** for `parsePeerCert` and for the handshake fed with random records.
 - **An example with chronos**, run by a test like the blocking one.
 
