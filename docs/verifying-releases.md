@@ -76,6 +76,8 @@ not mean the tag is unsigned.
 | Release | Date | What was run | Result |
 |---|---|---|---|
 | 0.1.3 | 2026-12-10 | the release workflow on tag `v0.1.3` (commit 411348f; CI on the tag, archive, SBOM, VEX, signatures, provenance, GitHub release); then on Linux x86-64: `sha256sum -c`, `cosign verify-blob` of the archive, the SBOM and the VEX, `gh attestation verify` of the archive, `git tag -v` with the key above | all passed. `gh attestation verify` printed nothing and exited with 0; its output was not read |
+| 0.3.4 | 2026-12-14 | the release workflow on tag `v0.3.4` (commit 202d7c9; CI on the tag with all 8 jobs, archive, SBOM, VEX, signatures, provenance, GitHub release); then on Linux x86-64, from the files of the GitHub release: `sha256sum -c`, `cosign verify-blob` of the archive, the SBOM and the VEX, `gh attestation verify` of the archive, `git tag -v` with the key above; and a rebuild of the archive with `git archive --format=tar.gz --prefix=bearssl_tls-0.3.4/ v0.3.4`, compared by SHA-256 | all passed. `gh attestation verify` printed nothing and exited with 0; its output was not read. The archive built here with `git archive --format=tar.gz` has the same SHA-256 as the release's (`5932eb714e01d3d5…`) |
 
 Not run: a check by someone other than the maintainer who made the release; a rebuild of the archive
-to compare it byte for byte.
+by another maintainer or on another machine (the one above was made by the same person on the same
+machine).
