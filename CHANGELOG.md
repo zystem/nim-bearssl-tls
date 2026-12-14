@@ -6,6 +6,18 @@ installed copies of one package by version alone, the first one it finds when tw
 commits with one version would let a program build against either. `tests/tversion.nim` checks
 that the version of the newest section is the one in `bearssl_tls.nimble`.
 
+## 0.3.4 (2026-12-14)
+
+Documents only. No change of the code or the API. This is the version that is released (a tag
+`v0.3.4`); it follows 0.1.3, the only release before it.
+
+### Changed
+- `docs/upgrading.md`: "To 0.3.4 from 0.1.3": the new API, and the two changes that a program may
+  have to meet (a key of another certificate is refused when the identity is set, 0.3.1; an empty
+  input of `parsePeerCert` is not `authenticated`, 0.3.0).
+- `docs/supported-versions.md`: 0.3.4 is the latest release; 0.1.3 is the previous minor release.
+- `README.md`: the install line names `v0.3.4`.
+
 ## 0.3.3 (2026-12-14)
 
 An example with chronos, run by a test. No change of the library or the API.
