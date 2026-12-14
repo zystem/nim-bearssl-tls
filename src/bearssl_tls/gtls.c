@@ -248,6 +248,7 @@ typedef struct {
     size_t deny_num;
     int cipher_order;              /* 0: by the CPU, 1: AES-GCM first, 2: ChaCha20 first */
     int lifetime;                  /* seconds a session may be resumed; 0: never */
+    int mlkem;                     /* 0: off; 1: X25519MLKEM768 is offered and preferred; 2: and required */
     unsigned min_version;          /* BR_TLS12 or BR_TLS13 */
     unsigned max_version;          /* BR_TLS12 or BR_TLS13, not below min_version */
     int refs;                     /* owners: the TlsConfig handles and the connections made from it (atomic) */
@@ -527,6 +528,17 @@ fail:
     return -1;
 }
 
+/* The hybrid key exchange X25519MLKEM768 (TLS 1.3): 0 off (the default), 1 on, 2 on and required
+ * (the Nim side then fails a connection that did not agree it). -1 on a frozen configuration, -2
+ * for another mode. */
+int gtls_conf_set_mlkem(gtls_conf *c, int mode) {
+    if (gtls_conf_frozen(c)) return -1;
+    if (mode < 0 || mode > 2) return -2;
+    c->mlkem = mode;
+    return 0;
+}
+int gtls_conf_mlkem(gtls_conf *c) { return c->mlkem; }
+
 int gtls_conf_require_client_cert(gtls_conf *c, int on) {
     if (gtls_conf_frozen(c)) return -1;
     c->require_client_cert = on;
@@ -752,10 +764,12 @@ typedef struct {
     size_t alpn_num;               /* ALPN protocols of this connection; 0: no ALPN at all */
     const char *alpn[GTLS_ALPN_MAX];
     char alpn_names[GTLS_ALPN_MAX][GTLS_ALPN_LEN + 1];
+    unsigned char *kem_work;       /* the work area of X25519MLKEM768 (it holds secrets during the handshake) */
     unsigned char iobuf[BR_SSL_BUFSIZE_BIDI];
 } gtls_conn;
 
 static void keep_session(gtls_conn *t);
+int gtls_resumed(gtls_conn *t);
 
 /* With ALPN protocols given, a server policy that refuses a client which offered none: BearSSL's
  * BR_OPT_FAIL_ON_ALPN_MISMATCH only fails when the client offers protocols and none
@@ -1040,7 +1054,7 @@ static const br_ec_impl *ec_best(void) {
     return &ec_fast;
 }
 
-static void setup_common(gtls_conn *t, gtls_conf *c) {
+static int setup_common(gtls_conn *t, gtls_conf *c) {
     br_x509_minimal_init_full(&t->x509, c->tas, c->ta_num);
     /* Certificates: RSA keys of 2048 bits or more (the default admits 1017),
      * and no MD5 or SHA-1 signatures. */
@@ -1063,6 +1077,25 @@ static void setup_common(gtls_conn *t, gtls_conf *c) {
         br_ssl_engine_set_protocol_names(t->eng, t->alpn, t->alpn_num);
         br_ssl_engine_add_flags(t->eng, BR_OPT_FAIL_ON_ALPN_MISMATCH);
     }
+    if (c->mlkem && c->max_version >= BR_TLS13) {
+        t->kem_work = calloc(1, BR_SSL_TLS13_MLKEM768_WORK_LEN);
+        if (!t->kem_work ||
+            !br_ssl_engine_set_tls13_mlkem768(t->eng, t->kem_work, BR_SSL_TLS13_MLKEM768_WORK_LEN)) {
+            strcpy(g_err, "cannot turn on X25519MLKEM768");
+            return -1;
+        }
+    }
+    return 0;
+}
+
+/* A connection that did not come to be: its secrets are wiped before the memory goes. */
+static void conn_discard(gtls_conn *t) {
+    if (t->kem_work) {
+        secure_zero(t->kem_work, BR_SSL_TLS13_MLKEM768_WORK_LEN);
+        free(t->kem_work);
+    }
+    secure_zero(t, sizeof *t);
+    free(t);
 }
 
 /* Copies the ALPN protocols into the connection: 0 to GTLS_ALPN_MAX names, each 1 to
@@ -1095,7 +1128,7 @@ gtls_conn *gtls_client_new(gtls_conf *c, const char *server_name,
     if (set_alpn(t, alpn, alpn_num) != 0) { free(t); return NULL; }
     t->eng = &t->u.client.eng;
     br_ssl_client_init_full(&t->u.client, &t->x509, c->tas, c->ta_num);
-    setup_common(t, c);
+    if (setup_common(t, c) != 0) { conn_discard(t); return NULL; }
     t->verify_peer = 1;
     if (c->chain_len > 0) {
         if (c->key_type == BR_KEYTYPE_RSA)
@@ -1135,8 +1168,7 @@ gtls_conn *gtls_client_new(gtls_conf *c, const char *server_name,
         if (t->watch.want_ip) reset_name = NULL;
     }
     if (!br_ssl_client_reset(&t->u.client, reset_name, t->offered)) {
-        secure_zero(t, sizeof *t);
-        free(t);
+        conn_discard(t);
         strcpy(g_err, "cannot start the handshake");
         return NULL;
     }
@@ -1160,7 +1192,7 @@ gtls_conn *gtls_server_new(gtls_conf *c, const char *const *alpn, size_t alpn_nu
     else
         br_ssl_server_init_full_ec(&t->u.server, c->chain, c->chain_len,
                                    BR_KEYTYPE_EC, &c->ec);
-    setup_common(t, c);
+    if (setup_common(t, c) != 0) { conn_discard(t); return NULL; }
     t->inner = t->u.server.policy_vtable;
     t->policy_vt = &policy_class;
     br_ssl_server_set_policy(&t->u.server, &t->policy_vt);
@@ -1177,8 +1209,7 @@ gtls_conn *gtls_server_new(gtls_conf *c, const char *const *alpn, size_t alpn_nu
         t->watch.capture = 1;        /* the client's certificate is the identity the handlers see */
     }
     if (!br_ssl_server_reset(&t->u.server)) {
-        secure_zero(t, sizeof *t);
-        free(t);
+        conn_discard(t);
         strcpy(g_err, "cannot start the handshake");
         return NULL;
     }
@@ -1190,8 +1221,7 @@ void gtls_free(gtls_conn *t) {
     if (t) {
         gtls_conf *c = t->conf;
         free(t->watch.leaf);
-        secure_zero(t, sizeof *t);     /* the record keys and the plaintext in its buffers */
-        free(t);
+        conn_discard(t);               /* the record keys and the plaintext in its buffers */
         gtls_conf_free(c);
     }
 }
@@ -1304,6 +1334,18 @@ enum {
 };
 
 unsigned gtls_state(gtls_conn *t) { return br_ssl_engine_current_state(t->eng); }
+/* The group of the key exchange once the handshake is done (IANA's number of the named group:
+ * 23 secp256r1, 24 secp384r1, 25 secp521r1, 29 x25519, 4588 X25519MLKEM768); 0 before that, and
+ * for a TLS 1.2 session that was resumed (it made no key exchange; a TLS 1.3 one makes a new one). */
+int gtls_group(gtls_conn *t) {
+    if (!(br_ssl_engine_current_state(t->eng) & BR_SSL_SENDAPP)) return 0;
+    br_ssl_session_parameters p;
+    br_ssl_engine_get_session_parameters(t->eng, &p);
+    unsigned version = p.version;
+    secure_zero(&p, sizeof p);           /* a copy of the master secret, on the stack */
+    if (version != BR_TLS13 && gtls_resumed(t)) return 0;
+    return br_ssl_engine_get_ecdhe_curve(t->eng);
+}
 /* 1 if a server refused the client because it offered no ALPN protocol. */
 int gtls_alpn_refused(gtls_conn *t) { return t->alpn_refused; }
 /* 1 if the peer presented a certificate of the deny list. */
