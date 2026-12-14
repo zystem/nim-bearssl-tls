@@ -1,4 +1,4 @@
-version       = "0.3.2"
+version       = "0.3.3"
 author        = "zystem"
 description   = "I/O-free TLS 1.3 and 1.2 client and server on BearSSL (the zystem/BearSSL fork)"
 license       = "MIT"
@@ -8,6 +8,11 @@ installExt    = @["nim", "c"]
 # nim-bearssl with TLS 1.3: the fork zystem/nim-bearssl 0.3.1.4 (BearSSL v0.6.1-tls13.4), pinned.
 requires "nim >= 2.2.12",
          "https://github.com/zystem/nim-bearssl#ce8ff94f2482322ea9ca684f1d456af994ea67bb"
+
+# chronos is for the example of docs/guides/chronos.md and its test only: a program that uses this
+# package does not get it. The tasks that build the example ask for it.
+for task in ["test", "asan", "lint", "coverage"]:
+  taskRequires task, "https://github.com/status-im/nim-chronos#4df99a511ad12ee90fe758004c22d9e6fac83e60"   # v4.6.0
 
 from std/os import splitFile
 from std/strutils import join
@@ -54,7 +59,7 @@ task asan, "Run the tests under AddressSanitizer, UndefinedBehaviorSanitizer and
 
 task lint, "Style (NEP-1) and warnings: nothing may be reported":
   var files = @["src/bearssl_tls.nim", "src/bearssl_tls/peerid.nim", "examples/inmemory.nim",
-                "examples/socket.nim"]
+                "examples/socket.nim", "examples/chronostls.nim"]
   for t in tests: files.add t
   var bad = 0
   for f in files:

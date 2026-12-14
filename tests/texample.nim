@@ -1,6 +1,7 @@
 ## The examples of the documents are built and run, and what they print must be the ```text block
 ## that follows their run command: examples/inmemory.nim in README.md (the try-it), and
-## examples/socket.nim in docs/guides/blocking-socket.md.
+## examples/socket.nim in docs/guides/blocking-socket.md, and examples/chronostls.nim in
+## docs/guides/chronos.md (chronos comes with the tasks of bearssl_tls.nimble).
 
 import ./junit
 import std/[unittest, os, osproc, strutils]
@@ -38,3 +39,8 @@ suite "the examples of the documents":
     let (output, ok) = runExample("socket")
     check ok
     check output == docOutput("docs/guides/blocking-socket.md", "examples/socket.nim")
+
+  test "the chronos example prints what the how-to shows":
+    let (output, ok) = runExample("chronostls")
+    check ok
+    check output == docOutput("docs/guides/chronos.md", "examples/chronostls.nim")

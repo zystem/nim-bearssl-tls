@@ -85,7 +85,7 @@ All of them, by what you want to do: [docs/README.md](docs/README.md).
 | You want to | Read |
 |---|---|
 | know whether it fits | [docs/faq.md](docs/faq.md), [docs/architecture.md](docs/architecture.md), [docs/threat-model.md](docs/threat-model.md) |
-| use it | [docs/guides/blocking-socket.md](docs/guides/blocking-socket.md), [docs/api.md](docs/api.md), [docs/production.md](docs/production.md) |
+| use it | [docs/guides/blocking-socket.md](docs/guides/blocking-socket.md), [docs/guides/chronos.md](docs/guides/chronos.md), [docs/api.md](docs/api.md), [docs/production.md](docs/production.md) |
 | install and build | [docs/building.md](docs/building.md), [docs/supported-versions.md](docs/supported-versions.md), [docs/verifying-releases.md](docs/verifying-releases.md) |
 | fix a problem | [docs/troubleshooting.md](docs/troubleshooting.md) |
 | report a security problem | [SECURITY.md](SECURITY.md) |
