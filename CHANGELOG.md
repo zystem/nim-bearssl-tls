@@ -6,6 +6,15 @@ installed copies of one package by version alone, the first one it finds when tw
 commits with one version would let a program build against either. `tests/tversion.nim` checks
 that the version of the newest section is the one in `bearssl_tls.nimble`.
 
+## 0.1.10 (2026-12-14)
+
+Documents only. No change of the code or the API.
+
+### Changed
+- `docs/roadmap.md`: one more item under "Next", asked for by the same server: a mode in which the
+  server asks for a client certificate and does not require one. Nothing is promised for a
+  version or a date.
+
 ## 0.1.9 (2026-12-14)
 
 Documents only. No change of the code or the API.
