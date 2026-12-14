@@ -6,6 +6,26 @@ installed copies of one package by version alone, the first one it finds when tw
 commits with one version would let a program build against either. `tests/tversion.nim` checks
 that the version of the newest section is the one in `bearssl_tls.nimble`.
 
+## 0.3.2 (2026-12-14)
+
+Documents only. No change of the code or the API.
+
+### Changed
+- `README.md` ("Status"): what a program that uses the library ran against other TLS stacks, with
+  what was not run. Reported by nim-hsm, a server built on this package, each time on Linux x86-64
+  with Nim 2.4.0 and a clean `git archive` of the commit named:
+  - 0.1.3: mutual TLS 1.3 with curl and with a Go TLS client, 8 steps, all passed.
+  - `bf57e0a` (0.2.0): a Go TLS client agreed X25519MLKEM768 with a server that had
+    `enableMlkem768` on; `keyExchangeGroup` gave the group of every connection; the classical
+    client and the client that offers no hybrid group agreed a classical group.
+  - `3b90de9` (0.3.0): a Python TLS 1.3 client (OpenSSL 3.5) without a certificate completed the
+    handshake with `allowNoClientCert` and `peerCert` was empty; a client with a certificate of the
+    CA was identified.
+  - Not run: the hybrid group with curl; Go and curl clients without a certificate in
+    `allowNoClientCert` mode; a certificate of another CA or a denied one in that mode against another
+    TLS stack (the tests of this repository cover it); TLS 1.2 in these runs.
+- `docs/supported-versions.md`: the row of 0.3.x.
+
 ## 0.3.1 (2026-12-14)
 
 A key of another certificate is refused when the identity is set. Found by kubeclient (2026-12-14).

@@ -100,4 +100,8 @@ AddressSanitizer, UndefinedBehaviorSanitizer and LeakSanitizer, the lint, the co
 library (at least 80%; 90.7% on 2026-12-09), CodeQL and the DCO check, on Linux x86-64; the tests and the sanitizers also run on Linux arm64
 ([docs/security-policies.md](docs/security-policies.md)). Not run: other CPUs, other operating
 systems, interoperability with other TLS implementations from this repository (the BearSSL fork runs
-those).
+those). Run by a program that uses the library, not from this repository (2026-12-14, Linux x86-64):
+curl and a Go TLS client in mutual TLS 1.3; the Go client agreed X25519MLKEM768; a Python client
+(OpenSSL 3.5) without a certificate with `allowNoClientCert`. Not run: the hybrid group with curl,
+Go and curl without a certificate, TLS 1.2 against other stacks; the details are in
+[CHANGELOG.md](CHANGELOG.md), 0.3.2.
