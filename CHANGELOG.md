@@ -17,8 +17,10 @@ An example with chronos, run by a test. No change of the library or the API.
 - `bearssl_tls.nimble`: `taskRequires` of chronos (pinned by commit, v4.6.0) for the tasks `test`,
   `asan`, `lint` and `coverage`. A program that uses the package does not get chronos. The CI
   calls these tasks with `-y`, so that nimble fetches it without asking; the nimble of Nim 2.2.12
-  ignores `taskRequires` (the first CI run of this change failed on it), so the `tests` job also
-  installs chronos by hand at the same commit.
+  ignores `taskRequires` (the first CI run of this change failed on it), so the `tests` job installs
+  chronos from `tools/ci/chronos-deps/chronos_deps.nimble` (plain `requires`, the same pins,
+  together with the fork of nim-bearssl so that nimble does not fetch the upstream package of that
+  name).
 
 ### Changed
 - `docs/roadmap.md`: the chronos example is out of "Next". `docs/guides/blocking-socket.md` points

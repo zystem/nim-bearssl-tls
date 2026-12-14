@@ -11,7 +11,7 @@ requires "nim >= 2.2.12",
 
 # chronos is for the example of docs/guides/chronos.md and its test only: a program that uses this
 # package does not get it. The tasks that build the example ask for it (a nimble that is too old
-# for `taskRequires`, the one of Nim 2.2.12, ignores this: ci.yml installs chronos for it).
+# for `taskRequires`, the one of Nim 2.2.12, ignores this: `tools/ci/chronos-deps` and ci.yml install chronos for it).
 for task in ["test", "asan", "lint", "coverage"]:
   taskRequires task, "https://github.com/status-im/nim-chronos#4df99a511ad12ee90fe758004c22d9e6fac83e60"   # v4.6.0
 

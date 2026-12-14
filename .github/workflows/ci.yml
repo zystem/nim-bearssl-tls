@@ -31,9 +31,9 @@ jobs:
           repo-token: ${{ secrets.GITHUB_TOKEN }}
       - run: nimble install -y --depsOnly
       # the nimble of Nim 2.2.12 does not know `taskRequires`, so chronos (for the example of
-      # docs/guides/chronos.md) is installed here, at the commit of bearssl_tls.nimble (v4.6.0)
-      - run: nimble install -y "https://github.com/status-im/nim-chronos@#4df99a511ad12ee90fe758004c22d9e6fac83e60"
-        working-directory: ${{ runner.temp }}     # outside the package: nimble reads its requires here
+      # docs/guides/chronos.md) comes from a nimble file of plain `requires`, pinned like the task
+      - run: nimble install -y --depsOnly
+        working-directory: tools/ci/chronos-deps
       - run: nimble -y test
       - name: Keep the JUnit XML
         if: always()
