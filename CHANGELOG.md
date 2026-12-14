@@ -6,6 +6,15 @@ installed copies of one package by version alone, the first one it finds when tw
 commits with one version would let a program build against either. `tests/tversion.nim` checks
 that the version of the newest section is the one in `bearssl_tls.nimble`.
 
+## 0.1.9 (2026-12-14)
+
+Documents only. No change of the code or the API.
+
+### Changed
+- `docs/roadmap.md`: two items under "Next", asked for by a server built on the package: the
+  key-exchange group of a connection with a setting for the hybrid groups only, and ALPN that
+  accepts a client that offers none. Nothing is promised for a version or a date.
+
 ## 0.1.8 (2026-12-12)
 
 CI on arm64. No change of the code or the API.

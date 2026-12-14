@@ -11,6 +11,15 @@ from 2026-12-10 (that is, in 2027); a delay is written here, and an item dropped
   since v0.6.1-tls13.3, off by default, and the pin carries it since 0.1.3; what is left is an
   option of the configuration, off by default, like the fork's, with its tests and its page in
   [api.md](api.md).
+- **The key-exchange group of a connection**, asked for after the handshake, and a setting that
+  allows only the hybrid groups (a server that must agree only a post-quantum group needs both: to
+  refuse the rest, and to write the group in its audit line). Asked for by a server built on the
+  package, 2026-12-14. Which hybrid groups the engine has beyond X25519MLKEM768 is to be checked
+  first.
+- **ALPN that accepts a client with none**: today a server with protocols refuses a client that
+  offers no ALPN (Go's `net/http` client with its own `tls.Config` sends none). A setting is
+  wanted that selects `h2` or `http/1.1` when offered and lets a client that offers neither
+  connect; the default stays as it is. Asked for by the same server, 2026-12-14.
 - **A fuzz target** for `parsePeerCert` and for the handshake fed with random records.
 - **An example with chronos**, run by a test like the blocking one.
 
