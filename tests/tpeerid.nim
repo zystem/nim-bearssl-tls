@@ -104,6 +104,13 @@ suite "damaged and hostile certificates":
         d[int(seed shr 8) mod d.len] = byte(seed shr 24)
       discard parsePeerCert(d)
 
+  test "an empty input is nobody: it is not authenticated":
+    let id = parsePeerCert(newSeq[byte]())
+    check not id.authenticated
+    check id.certDer.len == 0
+    check id.fingerprint.len == 64
+    check parsePeerCert(@[0x30'u8]).authenticated    # bytes that are not a certificate still are one's input
+
   test "an element that claims more than there is":
     var d = derOf("alice.pem")
     d[1] = 0x84'u8                      # the length of the certificate takes four bytes ...

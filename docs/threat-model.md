@@ -32,6 +32,10 @@ evidence for them: [assurance-case.md](assurance-case.md).
   program, but decoded by gtls.c and BearSSL; a broken file is refused with a message.
 - **The DER of a client certificate** read by `parsePeerCert` (after the peer is verified, so it
   chains to a trusted CA).
+- **A client without a certificate**, on a server with `allowNoClientCert`: anybody can connect
+  without one, and TLS says nothing about who it is. A client that shows a certificate that does
+  not chain to a trusted CA (or is on the deny list) is still refused: the engine alone would let
+  it in, so `checkPeer` is what refuses it and no data moves before that.
 - **The program's own calls**: a misuse (a setter after use, an ALPN name of 300 bytes) raises
   `TlsError`; nothing of the package reads files, sockets or the environment.
 

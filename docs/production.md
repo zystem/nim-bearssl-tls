@@ -23,7 +23,7 @@ the reasons are in [threat-model.md](threat-model.md).
 
 - [ ] Versions: the default 1.2 to 1.3, or `setVersions(tls13, tls13)` if every peer has 1.3.
 - [ ] ALPN: give the protocol your program speaks on both ends, so that a peer that speaks another is refused.
-- [ ] Client certificates: `requireClientCert` (or `clientCaPem`) on a server that must know who connects; authorize with the names of `parsePeerCert`.
+- [ ] Client certificates: `requireClientCert` (or `clientCaPem`) on a server that must know who connects; authorize with the names of `parsePeerCert`. A server that must also serve clients that cannot present a certificate uses `allowNoClientCert`: those clients have no identity (`peerCert` is empty) and the program must hold them to something else (listed addresses, signed requests) before it lets them do anything.
 
 ## The program around it
 
