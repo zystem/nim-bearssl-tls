@@ -424,6 +424,53 @@ static size_t key_bytes(int key_type, const br_rsa_private_key *rsa, const br_ec
 /* Our certificate chain (leaf first) and its private key. Returns 0 or -1. The chain and the
  * key are decoded and checked first and replace the ones in use together: on -1 the
  * configuration is as it was, and a second call replaces the identity, it does not add to it. */
+/* Does the private key belong to the leaf certificate? EC: the curve and the point of the public
+ * key of the leaf are compared with the ones the private key gives. RSA: the private key signs and
+ * the public key of the leaf verifies. 1: it does; 0: it does not (a key of another certificate, or another kind of key); -1: the
+ * question cannot be answered (the certificate cannot be read, or its key is of a kind or a curve
+ * that BearSSL does not handle). The compared parts are public, so
+ * the compare is not constant-time. */
+static int key_matches_cert(const br_x509_certificate *leaf, int ktype,
+                            const br_rsa_private_key *rsa, const br_ec_private_key *ec) {
+    br_x509_decoder_context dc;
+    br_x509_decoder_init(&dc, NULL, NULL);
+    br_x509_decoder_push(&dc, leaf->data, leaf->data_len);
+    const br_x509_pkey *pk = br_x509_decoder_last_error(&dc) == 0 ? br_x509_decoder_get_pkey(&dc) : NULL;
+    if (!pk) return -1;
+    if (ktype == BR_KEYTYPE_RSA) {
+        if (pk->key_type != BR_KEYTYPE_RSA) return pk->key_type == BR_KEYTYPE_EC ? 0 : -1;
+        /* BearSSL cannot compute every public exponent from a private key, so the pair is tried:
+         * what the private key signs, the public key of the certificate must verify. */
+        size_t siglen = ((size_t)rsa->n_bitlen + 7) / 8;
+        unsigned char *sig = malloc(siglen ? siglen : 1);
+        if (!sig) return -1;
+        unsigned char hv[32], back[32];
+        for (size_t i = 0; i < sizeof hv; i++) hv[i] = (unsigned char)(0xA5 ^ (i * 7));
+        br_rsa_public_key pub;
+        pub.n = (unsigned char *)pk->key.rsa.n;
+        pub.nlen = pk->key.rsa.nlen;
+        pub.e = (unsigned char *)pk->key.rsa.e;
+        pub.elen = pk->key.rsa.elen;
+        int r = -1;
+        if (br_rsa_pkcs1_sign_get_default()(BR_HASH_OID_SHA256, hv, sizeof hv, rsa, sig)) {
+            r = br_rsa_pkcs1_vrfy_get_default()(sig, siglen, BR_HASH_OID_SHA256, sizeof back, &pub,
+                                                back) && memcmp(back, hv, sizeof hv) == 0;
+        }
+        secure_zero(sig, siglen);
+        free(sig);
+        return r;
+    }
+    if (ktype == BR_KEYTYPE_EC) {
+        if (pk->key_type != BR_KEYTYPE_EC) return pk->key_type == BR_KEYTYPE_RSA ? 0 : -1;
+        if (pk->key.ec.curve != ec->curve) return 0;
+        unsigned char q[BR_EC_KBUF_PUB_MAX_SIZE];
+        size_t ql = br_ec_compute_pub(br_ec_get_default(), NULL, q, ec);
+        if (ql == 0) return -1;
+        return ql == pk->key.ec.qlen && memcmp(q, pk->key.ec.q, ql) == 0;
+    }
+    return -1;
+}
+
 int gtls_conf_set_identity(gtls_conf *c, const unsigned char *chain_pem, size_t chain_len,
                            const unsigned char *key_pem, size_t key_len) {
     if (gtls_conf_frozen(c)) return -1;
@@ -507,6 +554,17 @@ int gtls_conf_set_identity(gtls_conf *c, const unsigned char *chain_pem, size_t 
     if (!found) {
         free_chain(nchain, nlen);
         strcpy(g_err, "no private key in PEM");
+        return -1;
+    }
+    /* The key must be the one of the leaf: a pair that does not fit is found now, not as an alert 47
+     * of a handshake that says nothing about what is wrong. */
+    int match = key_matches_cert(&nchain[0], ntype, &nrsa, &nec);
+    if (match != 1) {
+        strcpy(g_err, match == 0 ? "the private key does not match the certificate"
+                                  : "cannot check the private key against the certificate");
+        secure_zero(nkey, key_bytes(ntype, &nrsa, &nec));
+        free(nkey);
+        free_chain(nchain, nlen);
         return -1;
     }
     /* publish: the old identity goes, the new one is whole */

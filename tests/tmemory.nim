@@ -106,12 +106,12 @@ suite "allocation failures in the TLS layer":
       let sc = tlsServerConfig(pem"server.pem", pem"server.key")   # trusted by the client
       failAfter = clong(k)
       let (raised, pending) = injected(proc (): bool =
-        try: sc.setIdentity(pem"rsaserver.pem", pem"rsa4096.key")
+        try: sc.setIdentity(pem"rsa4096.pem", pem"rsa4096.key")
         except TlsError: return true
         false)
       if pending: break
-      # failed: still the trusted identity; done: a chain with a key that is not its own, which
-      # no client accepts
+      # failed: still the trusted identity; done: a self-signed certificate with its own key,
+      # which no client that trusts only the CA accepts
       check raised == verifies(tlsClientConfig(pem"ca.pem"), sc)
       if raised: inc failures
     check failures > 0

@@ -6,6 +6,29 @@ installed copies of one package by version alone, the first one it finds when tw
 commits with one version would let a program build against either. `tests/tversion.nim` checks
 that the version of the newest section is the one in `bearssl_tls.nimble`.
 
+## 0.3.1 (2026-12-14)
+
+A key of another certificate is refused when the identity is set. Found by kubeclient (2026-12-14).
+
+### Fixed
+- `setIdentity`, `tlsServerConfig` and `tlsClientConfig` took any private key with any chain
+  (EC certificate with an RSA key, with the EC key of another certificate, RSA with an EC key); the
+  fault showed in the handshake as an alert 47 ("peer sent fatal alert 47"). The key must now belong
+  to the first certificate of the chain: EC by the curve and the public point, RSA by signing with
+  the key and verifying with the certificate. A pair that does not fit raises TlsError at once ("the
+  private key does not match the certificate"). The line "the chain and the key are checked
+  together" of the documentation meant that both are read, not that they are compared: it is true now.
+- A program that built such a pair and got away with it (it never used the identity) now gets
+  the error. Ed25519 keys are still refused ("unsupported private key").
+
+### Added
+- `tests/tidentity.nim`: 8 cases (the pairs that fit, the five kinds of pair that do not, chain
+  order, the client and server helpers, the configuration unchanged by a refused pair, input that
+  is not PEM). `tests/certs/rsa4096.pem`: a self-signed certificate for the 4096-bit test key. The
+  two tests that had used that key with another certificate (`twipe`: the buffer of the key decoder
+  grows; `tmemory`: allocation failures in `setIdentity`) now use it with its own: they were
+  not weakened, they kept their purpose with a pair that fits.
+
 ## 0.3.0 (2026-12-14)
 
 A server can ask for a client certificate and not require one. New API; nothing changes for a
