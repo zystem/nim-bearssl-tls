@@ -167,9 +167,12 @@ proc addTrustedCa*(c: TlsConfig; pem: string) =
 
 proc setIdentity*(c: TlsConfig; certChainPem, privateKeyPem: string) =
   ## Our certificate chain (leaf first) and its key (RSA or EC; PKCS#1, SEC1
-  ## or PKCS#8, unencrypted). The chain and the key are checked together and replace the
+  ## or PKCS#8, unencrypted). The key must belong to the first certificate of the chain (EC: the
+  ## same public point on the same curve; RSA: what the key signs, the certificate verifies); a key
+  ## of another certificate is refused here, not in the handshake. The chain and the key replace the
   ## identity the configuration had (a second call does not add to the first); if either is not
-  ## valid the configuration is unchanged. Raises TlsError once the configuration is in use.
+  ## valid, or they do not fit, the configuration is unchanged. Raises TlsError once the
+  ## configuration is in use.
   c.checkBuilding()
   if gtls_conf_set_identity(c.raw, certChainPem.bytesOf, certChainPem.len.csize_t,
                             privateKeyPem.bytesOf, privateKeyPem.len.csize_t) != 0:

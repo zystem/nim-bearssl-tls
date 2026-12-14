@@ -121,8 +121,8 @@ int wipe_hit(int i) { return wipe_hits[i]; }
       # An RSA-4096 key is a PEM of about 3 KiB and 2.4 KiB of DER: the buffer (1 KiB to begin
       # with) grows twice. `realloc` may move it and give the old block back unwiped; the
       # wrapper makes it always move, and looks in the old block for a piece of the private
-      # exponent, which lies in the first KiB. The chain is not the key's: nothing is checked
-      # against it here.
+      # exponent, which lies in the first KiB. The certificate is the key's own (self-signed,
+      # tests/certs/rsa4096.pem): a key of another certificate is refused.
       var body = ""
       for l in pem"rsa4096.key".splitLines:
         if l.len > 0 and not l.startsWith("-----"): body.add l
@@ -132,7 +132,7 @@ int wipe_hit(int i) { return wipe_hits[i]; }
       wipeSet(2, cast[ptr byte](piece[0].unsafeAddr), csize_t(piece.len))
       wipeArm(1)
       let c = newTlsConfig()
-      c.setIdentity(pem"rsaserver.pem", pem"rsa4096.key")
+      c.setIdentity(pem"rsa4096.pem", pem"rsa4096.key")
       wipeArm(0)
       checkpoint "private exponent found in the old buffers: " & $wipeHit(2)
       check wipeHit(2) == 0
