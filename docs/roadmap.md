@@ -11,7 +11,6 @@ from 2026-12-10 (that is, in 2027); a delay is written here, and an item dropped
   X25519MLKEM768 (turned on by `enableMlkem768` since 0.2.0); a program that must agree "one of
   three" groups can require only the one there is. Waits for the engine.
 - **A fuzz target** for `parsePeerCert` and for the handshake fed with random records.
-- **An example with chronos**, run by a test like the blocking one.
 
 ## Considered and not done
 

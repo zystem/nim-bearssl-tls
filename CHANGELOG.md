@@ -6,6 +6,27 @@ installed copies of one package by version alone, the first one it finds when tw
 commits with one version would let a program build against either. `tests/tversion.nim` checks
 that the version of the newest section is the one in `bearssl_tls.nimble`.
 
+## 0.3.3 (2026-12-14)
+
+An example with chronos, run by a test. No change of the library or the API.
+
+### Added
+- `examples/chronostls.nim` and `docs/guides/chronos.md`: a server and a client on chronos
+  `StreamTransport`s in one event loop, the loop of the blocking example with `await`. It was on the
+  roadmap. `tests/texample.nim` builds it, runs it and compares its output with the how-to.
+- `bearssl_tls.nimble`: `taskRequires` of chronos (pinned by commit, v4.6.0) for the tasks `test`,
+  `asan`, `lint` and `coverage`. A program that uses the package does not get chronos. The CI
+  calls these tasks with `-y`, so that nimble fetches it without asking; the nimble of Nim 2.2.12
+  ignores `taskRequires` (the first CI run of this change failed on it), so the `tests` job installs
+  chronos from `tools/ci/chronos-deps/chronos_deps.nimble` (plain `requires`, the same pins,
+  together with the fork of nim-bearssl so that nimble does not fetch the upstream package of that
+  name).
+
+### Changed
+- `docs/roadmap.md`: the chronos example is out of "Next". `docs/guides/blocking-socket.md` points
+  to the new page.
+- `docs/building.md`: 12 programs, 118 cases.
+
 ## 0.3.2 (2026-12-14)
 
 Documents only. No change of the code or the API.

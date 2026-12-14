@@ -11,6 +11,7 @@ to do.
 
 ## I use it in a program
 - [guides/blocking-socket.md](guides/blocking-socket.md): TLS over `std/net` sockets, the loop you write
+- [guides/chronos.md](guides/chronos.md): the same over chronos transports
 - [api.md](api.md): every exported name, its default and when it raises
 - [production.md](production.md): the checklist before real traffic
 - [building.md](building.md): build, test, the dependencies and how they are pinned
@@ -34,7 +35,7 @@ Each page is one kind ([Diátaxis](https://diataxis.fr/)); a page that would mix
 | Kind | Answers | Pages |
 |---|---|---|
 | **Tutorial** | "Show me it works" | [README, "Try it"](../README.md#try-it) |
-| **How-to** | "How do I ...?" | [guides/blocking-socket.md](guides/blocking-socket.md), [production.md](production.md), [building.md](building.md), [troubleshooting.md](troubleshooting.md), [upgrading.md](upgrading.md), [verifying-releases.md](verifying-releases.md), [releasing.md](releasing.md) |
+| **How-to** | "How do I ...?" | [guides/blocking-socket.md](guides/blocking-socket.md), [guides/chronos.md](guides/chronos.md), [production.md](production.md), [building.md](building.md), [troubleshooting.md](troubleshooting.md), [upgrading.md](upgrading.md), [verifying-releases.md](verifying-releases.md), [releasing.md](releasing.md) |
 | **Reference** | "What exactly does X do, and its default?" | [api.md](api.md), [supported-versions.md](supported-versions.md), [security-policies.md](security-policies.md) |
 | **Explanation** | "Why is it like this? Is it right for me?" | [faq.md](faq.md), [architecture.md](architecture.md), [threat-model.md](threat-model.md), [assurance-case.md](assurance-case.md), [roadmap.md](roadmap.md) |
 

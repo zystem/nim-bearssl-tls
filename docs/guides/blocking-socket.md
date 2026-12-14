@@ -80,9 +80,10 @@ configuration from several threads, build it on one, then give each thread `shar
 ## With an event loop
 
 The same steps hold with chronos or asyncdispatch: replace `recv` and `send` by the loop's
-`await`ed calls. nimgrpc's adapters do this for blocking sockets and for chronos
+`await`ed calls. The chronos version of this example is in [chronos.md](chronos.md). nimgrpc's
+adapters do this for blocking sockets and for chronos
 ([zystem/nimgrpc, src/nimgrpc/h2](https://github.com/zystem/nimgrpc/tree/main/src/nimgrpc/h2)).
-Not shown here: no example of this repository runs under an event loop.
+Not shown here: asyncdispatch; no example of this repository runs under it.
 
 Run on 2026-12-09 on Linux x86-64 (Nim 2.4.0, gcc 13.3): the example 30 times in a row, the same
 two lines each time.
