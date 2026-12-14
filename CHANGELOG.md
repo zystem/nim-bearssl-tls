@@ -6,6 +6,26 @@ installed copies of one package by version alone, the first one it finds when tw
 commits with one version would let a program build against either. `tests/tversion.nim` checks
 that the version of the newest section is the one in `bearssl_tls.nimble`.
 
+## 0.3.0 (2026-12-14)
+
+A server can ask for a client certificate and not require one. New API; nothing changes for a
+program that does not call it.
+
+### Added
+- `allowNoClientCert(c)`: a server that asks for client certificates lets in a client that shows
+  none. `peerCert` is empty for it. A certificate that is shown is checked as before: a chain of
+  another CA, or one on the deny list, is refused (the engine's own flag would let such a client in;
+  `gtls_peer_ok` does not). Sessions of clients without a certificate are not resumed.
+- `tests/toptcert.nim`: 15 cases, each of TLS 1.3 and TLS 1.2: the control (refused by default), a
+  client without a certificate, with a good one, with a certificate of another CA, with a denied
+  one, sessions (a client without a certificate never gets the identity of a client before it),
+  the setter. The two cases of a bad certificate fail when `gtls_peer_ok` is made to accept a chain
+  that was sent (checked by hand).
+
+### Changed
+- `parsePeerCert` of an empty input is not `authenticated` (it was: an input that is not a
+  certificate gives an identity with `certDer` and `fingerprint` only). Nothing reached it before.
+
 ## 0.2.0 (2026-12-14)
 
 The key-exchange group of a connection can be read, and the post-quantum hybrid group

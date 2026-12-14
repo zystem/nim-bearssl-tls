@@ -10,12 +10,6 @@ from 2026-12-10 (that is, in 2027); a delay is written here, and an item dropped
 - **The other hybrid groups** (SecP256r1MLKEM768, SecP384r1MLKEM1024): the engine has only
   X25519MLKEM768 (turned on by `enableMlkem768` since 0.2.0); a program that must agree "one of
   three" groups can require only the one there is. Waits for the engine.
-- **A client certificate that is asked for and not required**: today `requireClientCert(false)`
-  means the server never asks, and `true` means it refuses a client without one. A mode is wanted
-  where the server asks, verifies a certificate that is shown (and `peerCert` returns it), and lets
-  a client that shows none complete the handshake (`peerCert` empty), so that one listener serves
-  both kinds of clients; the program then decides what a client without a certificate may do. The
-  default stays as it is. Asked for by the same server, 2026-12-14.
 - **A fuzz target** for `parsePeerCert` and for the handshake fed with random records.
 - **An example with chronos**, run by a test like the blocking one.
 

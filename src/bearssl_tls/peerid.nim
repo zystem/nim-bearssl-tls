@@ -17,7 +17,8 @@ type
   PeerIdentity* = object
     authenticated*: bool       ## the client presented a certificate that chains to a trusted CA
                                ## (also on a resumed connection: the identity of the session
-                               ## it resumes). False without mutual TLS: nothing else is set then.
+                               ## it resumes). False without mutual TLS, and for an empty input (a
+                               ## client let in without a certificate): nothing else is set then.
     certDer*: seq[byte]        ## the client's own certificate, DER
     subject*: string           ## the subject's commonName ("" if it has none, or it is not text)
     dnsNames*: seq[string]     ## subjectAltName dNSName entries
@@ -177,7 +178,7 @@ proc parsePeerCert*(der: openArray[byte]): PeerIdentity =
   ## identity with the fingerprint and `certDer` only: the fingerprint is always right.
   result.certDer = @der
   result.fingerprint = sha256Hex(der)
-  result.authenticated = true
+  result.authenticated = der.len > 0           # no certificate (a client let in without one): nobody
   # Certificate ::= SEQUENCE { tbsCertificate SEQUENCE { ... }, ... }
   var cert, tbs: Tlv
   if not readTlv(der, 0, der.len, cert) or cert.tag != 0x30: return

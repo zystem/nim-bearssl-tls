@@ -38,6 +38,7 @@ proc gtls_conf_add_ca(c: GtlsConfP; pem: ptr byte; len: csize_t): clong
 proc gtls_conf_set_identity(c: GtlsConfP; chain: ptr byte; chainLen: csize_t;
                             key: ptr byte; keyLen: csize_t): cint
 proc gtls_conf_require_client_cert(c: GtlsConfP; on: cint): cint
+proc gtls_conf_allow_no_client_cert(c: GtlsConfP; on: cint): cint
 proc gtls_conf_set_mlkem(c: GtlsConfP; mode: cint): cint
 proc gtls_conf_mlkem(c: GtlsConfP): cint
 proc gtls_conf_deny_cert(c: GtlsConfP; sha256: ptr byte): cint
@@ -221,6 +222,18 @@ proc requireClientCert*(c: TlsConfig; on = true) =
   ## Server: refuse clients without a certificate that chains to a trusted CA.
   c.checkBuilding()
   if gtls_conf_require_client_cert(c.raw, cint(on)) != 0: c.checkBuilding()
+
+proc allowNoClientCert*(c: TlsConfig; on = true) =
+  ## Server that asks for client certificates (`requireClientCert`, or `clientCaPem` of
+  ## `tlsServerConfig`): let in a client that shows none. A client that shows a certificate is
+  ## still checked against the trusted CAs and the deny list, and one whose certificate does not
+  ## pass is refused as before; only "no certificate at all" is new. For a client without one
+  ## `peerCert` is empty, and `parsePeerCert` of it is not `authenticated`: the program decides
+  ## what such a client may do (it was not authenticated by TLS). Sessions of such clients are not
+  ## resumed. Off by default; without `requireClientCert` the server asks for nothing and it does
+  ## nothing. Raises TlsError once the configuration is in use.
+  c.checkBuilding()
+  if gtls_conf_allow_no_client_cert(c.raw, cint(on)) != 0: c.checkBuilding()
 
 proc enableMlkem768*(c: TlsConfig; on = true) =
   ## Offer the hybrid key exchange X25519MLKEM768 (TLS 1.3, post-quantum) and prefer it: a client

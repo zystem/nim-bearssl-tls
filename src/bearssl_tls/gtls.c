@@ -244,6 +244,7 @@ typedef struct {
     br_ec_private_key ec;
     unsigned char *key_mem;        /* owns the key's byte arrays */
     int require_client_cert;
+    int client_cert_optional;      /* server: a client that shows no certificate is let in (one that shows a bad one is not) */
     unsigned char (*deny)[32];     /* SHA-256 of certificates a peer may not present */
     size_t deny_num;
     int cipher_order;              /* 0: by the CPU, 1: AES-GCM first, 2: ChaCha20 first */
@@ -538,6 +539,15 @@ int gtls_conf_set_mlkem(gtls_conf *c, int mode) {
     return 0;
 }
 int gtls_conf_mlkem(gtls_conf *c) { return c->mlkem; }
+
+/* A server that asks for client certificates (`require_client_cert`) lets in a client that
+ * shows none; its connection then has no peer certificate. A certificate that is shown must
+ * still chain to a trusted CA (`gtls_peer_ok`). */
+int gtls_conf_allow_no_client_cert(gtls_conf *c, int on) {
+    if (gtls_conf_frozen(c)) return -1;
+    c->client_cert_optional = on;
+    return 0;
+}
 
 int gtls_conf_require_client_cert(gtls_conf *c, int on) {
     if (gtls_conf_frozen(c)) return -1;
@@ -1207,6 +1217,8 @@ gtls_conn *gtls_server_new(gtls_conf *c, const char *const *alpn, size_t alpn_nu
         br_ssl_engine_set_ecdsa(t->eng, br_ecdsa_vrfy_asn1_get_default());
         t->verify_peer = 1;
         t->watch.capture = 1;        /* the client's certificate is the identity the handlers see */
+        /* The engine then also lets in a client whose chain is not valid; `gtls_peer_ok` does not. */
+        if (c->client_cert_optional) br_ssl_engine_add_flags(t->eng, BR_OPT_TOLERATE_NO_CLIENT_AUTH);
     }
     if (!br_ssl_server_reset(&t->u.server)) {
         conn_discard(t);
@@ -1477,6 +1489,12 @@ int gtls_peer_ok(gtls_conn *t) {
      * session was made (only such sessions are offered or cached) and proves
      * it still holds the master secret by the Finished messages. */
     int ok = !t->verify_peer || t->watch.validated || gtls_resumed(t);
+    /* A server that lets in a client without a certificate: one that sent no chain at all.
+     * A chain that was sent and did not validate (not a trusted CA, on the deny list, too large to
+     * keep) is not "no certificate": the engine tolerated it, we do not. */
+    if (!ok && t->is_server && t->conf->client_cert_optional && !t->watch.chain_seen &&
+        !t->watch.denied)
+        ok = 1;
     /* Keep a session that was just made for the next connection. */
     if (ok) keep_session(t);
     return ok;
