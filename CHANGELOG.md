@@ -6,6 +6,15 @@ installed copies of one package by version alone, the first one it finds when tw
 commits with one version would let a program build against either. `tests/tversion.nim` checks
 that the version of the newest section is the one in `bearssl_tls.nimble`.
 
+## 0.3.6 (2026-12-15)
+
+Documents only. No change of the code or the API.
+
+### Changed
+- `README.md`, "Status": the statement coverage of the library is 93.0% (the CI run on `main` of
+  2026-12-14, commit ee78ed8), not the 90.7% of 2026-12-09. The 90.7% in the entry of 0.1.x below
+  stays: it is what that version had.
+
 ## 0.3.5 (2026-12-14)
 
 Documents only. No change of the code or the API.
