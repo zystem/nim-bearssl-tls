@@ -105,6 +105,38 @@ jobs:
           path: build/junit/
           if-no-files-found: error
 
+  fuzz:
+    # The fuzz targets of fuzz/ (clang + libFuzzer, AddressSanitizer and UBSan): the corpus and the
+    # saved findings are replayed and each target is fuzzed for a minute. The longer runs are
+    # cflite_pr.yml (ClusterFuzzLite, on pull requests) and cflite_batch.yml (weekly); docs/fuzzing.md.
+    name: fuzz (clang, libFuzzer)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: ASan-compatible mmap_rnd_bits
+        run: sudo sysctl -w vm.mmap_rnd_bits=28
+      - uses: jiro4989/setup-nim-action@08957181dc5baf5f8446497598f798020a03e66a # v2.5.1
+        with:
+          nim-version: "2.4.0"
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: nimble install -y --depsOnly
+      - run: python3 -I tools/fuzz.py build peer_cert
+      - run: python3 -I tools/fuzz.py run peer_cert --seconds 60
+      - name: The verdict from the JUnit XML
+        run: python3 -I tools/check_junit.py build/fuzz/junit peer_cert
+      - name: Keep the corpus, the crashes and the JUnit XML
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fuzz-peer_cert
+          path: |
+            build/fuzz/corpus/
+            build/fuzz/crashes/
+            build/fuzz/junit/
+          if-no-files-found: error
+
   lint:
     name: style and warnings (nimble lint)
     runs-on: ubuntu-24.04
@@ -151,7 +183,7 @@ jobs:
   ci-ok:
     name: CI result
     if: always()
-    needs: [test, sanitizers, arm64, lint, coverage]
+    needs: [test, sanitizers, arm64, fuzz, lint, coverage]
     runs-on: ubuntu-24.04
     steps:
       - name: Every job passed

@@ -6,6 +6,23 @@ installed copies of one package by version alone, the first one it finds when tw
 commits with one version would let a program build against either. `tests/tversion.nim` checks
 that the version of the newest section is the one in `bearssl_tls.nimble`.
 
+## 0.3.8 (2026-12-16)
+
+No change of the library or the API: a fuzz target and the way it runs.
+
+### Added
+- `fuzz/peer_cert.nim`: a libFuzzer target (clang, through C) for `parsePeerCert`, with a seed
+  corpus in `fuzz/corpus/peer_cert/` and the checks of what the page promises.
+- `tools/fuzz.py` (build, run, seeds, and the build step of ClusterFuzzLite) and
+  `tools/install_nim_x64.py` (Nim 2.4.0 from nim-lang.org, checked against its SHA-256).
+- `ci.yml`: the job `fuzz` (60 s per target, the JUnit XML checked), part of "CI result".
+- ClusterFuzzLite: `.clusterfuzzlite/`, `cflite_pr.yml` (300 s on a pull request) and
+  `cflite_batch.yml` (weekly, one hour per sanitizer).
+- `docs/fuzzing.md`; `docs/roadmap.md` names the handshake targets as what is next.
+
+Run on 2026-12-16: the target for 91 s (no finding), and built and run under the ClusterFuzzLite
+image with AddressSanitizer and with UBSan. Not run: the new workflows on GitHub, Linux arm64.
+
 ## 0.3.7 (2026-12-15)
 
 Documents only. No change of the code or the API.

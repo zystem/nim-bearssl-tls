@@ -1,0 +1,36 @@
+name: ClusterFuzzLite on pull requests
+
+# A short run on every pull request: the corpus and the saved crashes are replayed and the targets
+# of fuzz/ are fuzzed for a few minutes with AddressSanitizer (clang + libFuzzer). A crash fails
+# the job and goes to the code-scanning page as SARIF.
+on:
+  pull_request:
+    paths-ignore: ["docs/**", "**.md"]
+
+permissions: read-all
+
+concurrency:
+  group: cflite-pr-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fuzz:
+    name: fuzz (ClusterFuzzLite, address)
+    runs-on: ubuntu-24.04
+    permissions:
+      security-events: write   # the findings on the code-scanning page
+    steps:
+      - name: Build the fuzz targets
+        id: build
+        uses: google/clusterfuzzlite/actions/build_fuzzers@884713a6c30a92e5e8544c39945cd7cb630abcd1 # v1
+        with:
+          language: c
+          sanitizer: address
+      - name: Run the fuzz targets
+        uses: google/clusterfuzzlite/actions/run_fuzzers@884713a6c30a92e5e8544c39945cd7cb630abcd1 # v1
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          fuzz-seconds: 300
+          mode: code-change
+          sanitizer: address
+          output-sarif: true
