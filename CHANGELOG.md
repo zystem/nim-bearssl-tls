@@ -6,6 +6,17 @@ installed copies of one package by version alone, the first one it finds when tw
 commits with one version would let a program build against either. `tests/tversion.nim` checks
 that the version of the newest section is the one in `bearssl_tls.nimble`.
 
+## 0.3.7 (2026-12-15)
+
+Documents only. No change of the code or the API.
+
+### Changed
+- `README.md`, "Install": `nimble install bearssl_tls` now works, because the package is in the
+  nimble package list ([nim-lang/packages#3657](https://github.com/nim-lang/packages/pull/3657),
+  merged 2026-12-15). Run on 2026-12-15 in an empty nimble directory: it installed 0.3.4 with the
+  nim-bearssl fork and unittest2. Not run: a program that depends on it by name in its own
+  `.nimble` file.
+
 ## 0.3.6 (2026-12-15)
 
 Documents only. No change of the code or the API.
