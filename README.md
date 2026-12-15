@@ -97,7 +97,7 @@ All of them, by what you want to do: [docs/README.md](docs/README.md).
 Version 0.x: the API may still change between minor versions ([docs/upgrading.md](docs/upgrading.md)).
 Every pull request runs the tests (Nim 2.2.12 and 2.4.0, plain and `-std=c99`), the tests under
 AddressSanitizer, UndefinedBehaviorSanitizer and LeakSanitizer, the lint, the coverage of the
-library (at least 80%; 90.7% on 2026-12-09), CodeQL and the DCO check, on Linux x86-64; the tests and the sanitizers also run on Linux arm64
+library (at least 80%; 93.0% on 2026-12-14), CodeQL and the DCO check, on Linux x86-64; the tests and the sanitizers also run on Linux arm64
 ([docs/security-policies.md](docs/security-policies.md)). Not run: other CPUs, other operating
 systems, interoperability with other TLS implementations from this repository (the BearSSL fork runs
 those). Run by a program that uses the library, not from this repository (2026-12-14, Linux x86-64):
