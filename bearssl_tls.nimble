@@ -1,4 +1,4 @@
-version       = "0.3.8"
+version       = "0.3.9"
 author        = "zystem"
 description   = "I/O-free TLS 1.3 and 1.2 client and server on BearSSL (the zystem/BearSSL fork)"
 license       = "MIT"
@@ -60,7 +60,8 @@ task asan, "Run the tests under AddressSanitizer, UndefinedBehaviorSanitizer and
 
 task lint, "Style (NEP-1) and warnings: nothing may be reported":
   var files = @["src/bearssl_tls.nim", "src/bearssl_tls/peerid.nim", "examples/inmemory.nim",
-                "examples/socket.nim", "examples/chronostls.nim", "fuzz/peer_cert.nim"]
+                "examples/socket.nim", "examples/chronostls.nim", "fuzz/peer_cert.nim",
+                "fuzz/server_records.nim", "fuzz/server_records_seeds.nim"]
   for t in tests: files.add t
   var bad = 0
   for f in files:

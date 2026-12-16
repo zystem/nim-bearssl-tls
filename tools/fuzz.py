@@ -29,7 +29,8 @@ import xml.etree.ElementTree as ET
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BUILD = ROOT / "build" / "fuzz"
-TARGETS = {"peer_cert": ROOT / "fuzz" / "peer_cert.nim"}
+TARGETS = {"peer_cert": ROOT / "fuzz" / "peer_cert.nim",
+           "server_records": ROOT / "fuzz" / "server_records.nim"}
 SANITIZERS = "address,undefined"
 
 
@@ -42,6 +43,13 @@ def seeds() -> None:
         (out / f"{name}.der").write_bytes(base64.b64decode(body))
     (out / "empty").write_bytes(b"")
     print(f"seeds: {len(list(out.iterdir()))} files in {out}")
+    # the first flight of a real client, for each server configuration (written by a Nim program)
+    sr = ROOT / "fuzz" / "corpus" / "server_records"
+    subprocess.run(["nim", "c", "-r", "--hints:off", "--mm:orc", "--panics:on",
+                    "--nimcache:" + str(BUILD / "nimcache" / "server_records_seeds"),
+                    "-o:" + str(BUILD / "server_records_seeds"),
+                    str(ROOT / "fuzz" / "server_records_seeds.nim"), str(sr)], cwd=ROOT, check=True)
+    print(f"seeds: {len(list(sr.iterdir()))} files in {sr}")
 
 
 def clang() -> str:
@@ -73,7 +81,9 @@ def build(target: str, cflags: list[str] | None = None, engine: list[str] | None
         "nim", "c", "--cc:clang", f"--clang.exe:{cc}", f"--clang.linkerexe:{cc}",
         # --panics:on: a broken `doAssert` must stop the program (libFuzzer sees the abort); as an
         # exception it could be lost between the C frames of the fuzzer
-        "--noMain:on", "--panics:on", "--mm:orc", "-d:release", "--debugger:native", "--hints:off", "--nimcache:" + str(nimcache or BUILD / "nimcache" / target),
+        # -d:useMalloc: Nim's own allocator lives on mmap pages that LeakSanitizer does not scan, so
+        # C memory that only Nim objects point to would look lost (as in `nimble asan`)
+        "--noMain:on", "--panics:on", "--mm:orc", "-d:useMalloc", "-d:release", "--debugger:native", "--hints:off", "--nimcache:" + str(nimcache or BUILD / "nimcache" / target),
         *[f"--passC:{f}" for f in cflags], *[f"--passL:{f}" for f in link_flags(cflags) + (engine or [])],
         "-o:" + str(exe), str(src),
     ]

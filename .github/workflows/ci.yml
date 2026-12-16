@@ -123,14 +123,16 @@ jobs:
           repo-token: ${{ secrets.GITHUB_TOKEN }}
       - run: nimble install -y --depsOnly
       - run: python3 -I tools/fuzz.py build peer_cert
+      - run: python3 -I tools/fuzz.py build server_records
       - run: python3 -I tools/fuzz.py run peer_cert --seconds 60
+      - run: python3 -I tools/fuzz.py run server_records --seconds 60
       - name: The verdict from the JUnit XML
-        run: python3 -I tools/check_junit.py build/fuzz/junit peer_cert
+        run: python3 -I tools/check_junit.py build/fuzz/junit peer_cert server_records
       - name: Keep the corpus, the crashes and the JUnit XML
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: fuzz-peer_cert
+          name: fuzz-targets
           path: |
             build/fuzz/corpus/
             build/fuzz/crashes/

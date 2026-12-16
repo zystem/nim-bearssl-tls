@@ -10,9 +10,9 @@ from 2026-12-10 (that is, in 2027); a delay is written here, and an item dropped
 - **The other hybrid groups** (SecP256r1MLKEM768, SecP384r1MLKEM1024): the engine has only
   X25519MLKEM768 (turned on by `enableMlkem768` since 0.2.0); a program that must agree "one of
   three" groups can require only the one there is. Waits for the engine.
-- **Fuzz targets for the handshake**: the engine fed with a stranger's records, and tickets and
-  session data from the peer. `parsePeerCert` has its target since 0.3.8
-  ([fuzzing.md](fuzzing.md)).
+- **Fuzz targets for the handshake**: the client side fed with a server's records, and tickets and
+  session data from the peer. `parsePeerCert` has its target since 0.3.8 and the server fed with a
+  client's records since 0.3.9 ([fuzzing.md](fuzzing.md)).
 
 ## Considered and not done
 
