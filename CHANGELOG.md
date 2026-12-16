@@ -13,8 +13,8 @@ No change of the library or the API: a fuzz target and the way it runs.
 ### Added
 - `fuzz/peer_cert.nim`: a libFuzzer target (clang, through C) for `parsePeerCert`, with a seed
   corpus in `fuzz/corpus/peer_cert/` and the checks of what the page promises.
-- `tools/fuzz.py` (build, run, seeds, and the build step of ClusterFuzzLite) and
-  `tools/install_nim_x64.py` (Nim 2.4.0 from nim-lang.org, checked against its SHA-256).
+- `tools/fuzz.py` (build, run, seeds, and the build step of ClusterFuzzLite). Nim 2.4.0 in the
+  ClusterFuzzLite image is copied from `ghcr.io/zystem/nim-upstream`, pinned by digest.
 - `ci.yml`: the job `fuzz` (60 s per target, the JUnit XML checked), part of "CI result".
 - ClusterFuzzLite: `.clusterfuzzlite/`, `cflite_pr.yml` (300 s on a pull request) and
   `cflite_batch.yml` (weekly, one hour per sanitizer).

@@ -56,8 +56,8 @@ Everything runs on GitHub Actions, none of it on a laptop. The corpus and the cr
 runs: that needs a repository of its own and a token, and it is not set up, so each run starts
 from the seed corpus.
 
-`.clusterfuzzlite/` has the image (`Dockerfile`, the base pinned by digest, Nim 2.4.0 from
-nim-lang.org checked against its SHA-256 by `tools/install_nim_x64.py`) and `build.sh`, which only
+`.clusterfuzzlite/` has the image (`Dockerfile`, the base pinned by digest, Nim 2.4.0 copied
+from `ghcr.io/zystem/nim-upstream`, pinned by digest) and `build.sh`, which only
 calls `tools/fuzz.py cfl`.
 
 ## A finding becomes a test
