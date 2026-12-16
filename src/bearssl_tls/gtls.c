@@ -45,6 +45,27 @@
 #include <arpa/inet.h>
 #include "bearssl.h"
 
+/* TIMECOP (tests/ttimecop.nim, tools/timecop.py), built with -DGTLS_TIMECOP only: the bytes of our
+ * private key are marked undefined for Valgrind after the identity is set, so memcheck reports any
+ * branch or memory address that depends on them; what leaves the key as public (a signature, the
+ * flag that says it worked) is marked defined again. Without the macro both are nothing. */
+#ifdef GTLS_TIMECOP
+#include <valgrind/memcheck.h>
+#define TC_SECRET(p, n) VALGRIND_MAKE_MEM_UNDEFINED((p), (n))
+#define TC_PUBLIC(p, n) VALGRIND_MAKE_MEM_DEFINED((p), (n))
+#else
+#define TC_SECRET(p, n) ((void)0)
+#define TC_PUBLIC(p, n) ((void)0)
+#endif
+
+#ifdef GTLS_TIMECOP
+/* The self-test of the TIMECOP run (tests/timecop.nim): what 0 does on a secret must be reported
+ * (a branch on it), what 1 does must not (ct_eq of a secret with a public string). If the tool
+ * stops seeing the first, a green run means nothing. */
+static volatile unsigned tc_zero, tc_sink;
+int gtls_timecop_selftest(int what);
+#endif
+
 /* A memset that the optimizer may not drop. A `memset` of memory that is freed next is a dead
  * store to a compiler, and with optimization it is gone: the secret stays in the freed block
  * (the audit of 2026-11-21 saw it missing in a release binary). Calling it through a volatile
@@ -61,6 +82,17 @@ static int ct_eq(const unsigned char *a, const unsigned char *b, size_t n) {
     for (size_t i = 0; i < n; i++) d |= (unsigned)(a[i] ^ b[i]);
     return d == 0;
 }
+
+#ifdef GTLS_TIMECOP
+int gtls_timecop_selftest(int what) {
+    unsigned char s[16], p[16];
+    for (unsigned i = 0; i < sizeof s; i++) { s[i] = (unsigned char)(i * 7 + 1 + tc_zero); p[i] = s[i]; }
+    TC_SECRET(s, sizeof s);
+    if (what == 0) { if (s[3] == 22) tc_sink++; return 0; }     /* a branch on a secret */
+    if (what == 1) { int e = ct_eq(s, p, sizeof s); TC_PUBLIC(&e, sizeof e); return e; }
+    return -1;
+}
+#endif
 
 /* The text of the last error of this thread (see the top of this file). */
 static __thread char g_err[160];
@@ -579,6 +611,13 @@ int gtls_conf_set_identity(gtls_conf *c, const unsigned char *chain_pem, size_t 
     c->rsa = nrsa;
     c->ec = nec;
     c->key_mem = nkey;
+    TC_SECRET(nkey, key_bytes(ntype, &nrsa, &nec));
+    /* The one thing BearSSL does with an RSA key that depends on its bytes by design: it strips the
+     * leading zero bytes of p and q to know their length ("not considered secret", rsa_i62_priv.c)
+     * and everything after that would be flagged for it. A prime has no leading zero byte, so the
+     * first byte is read for nothing but "is it zero"; it is declared public here and that is all
+     * this call leaves of p and q open. */
+    if (ntype == BR_KEYTYPE_RSA) { TC_PUBLIC(nrsa.p, 1); TC_PUBLIC(nrsa.q, 1); }
     return 0;
 fail:
     if (nkey) { secure_zero(nkey, key_bytes(ntype, &nrsa, &nec)); free(nkey); }
@@ -862,7 +901,10 @@ static uint32_t policy_keyx(const br_ssl_server_policy_class **pctx, unsigned ch
 static size_t policy_sign(const br_ssl_server_policy_class **pctx, unsigned algo_id,
                           unsigned char *data, size_t hv_len, size_t len) {
     gtls_conn *t = (gtls_conn *)((char *)pctx - offsetof(gtls_conn, policy_vt));
-    return (*t->inner)->do_sign(t->inner, algo_id, data, hv_len, len);
+    size_t r = (*t->inner)->do_sign(t->inner, algo_id, data, hv_len, len);
+    TC_PUBLIC(&r, sizeof r);
+    TC_PUBLIC(data, r);                 /* the signature goes to the peer */
+    return r;
 }
 /* TLS 1.3: the same ALPN rule, then the inner policy's choice and signature. */
 static int policy_choose13(const br_ssl_server_policy_class **pctx, const br_ssl_server_context *cc,
@@ -880,7 +922,10 @@ static size_t policy_sign13(const br_ssl_server_policy_class **pctx, const br_ha
                             const br_prng_class **rng, const unsigned char *hv, size_t hv_len,
                             unsigned char *sig, size_t sig_len) {
     gtls_conn *t = (gtls_conn *)((char *)pctx - offsetof(gtls_conn, policy_vt));
-    return (*t->inner)->do_sign13(t->inner, hf, rng, hv, hv_len, sig, sig_len);
+    size_t r = (*t->inner)->do_sign13(t->inner, hf, rng, hv, hv_len, sig, sig_len);
+    TC_PUBLIC(&r, sizeof r);
+    TC_PUBLIC(sig, r);
+    return r;
 }
 static const br_ssl_server_policy_class policy_class = {
     sizeof(br_ssl_server_policy_class *), policy_choose, policy_keyx, policy_sign,
@@ -1102,6 +1147,35 @@ static uint32_t ecx_muladd(unsigned char *A, const unsigned char *B, size_t len,
                            const unsigned char *y, size_t ylen, int curve) {
     return ec_for(curve)->muladd(A, B, len, x, xlen, y, ylen, curve);
 }
+#ifdef GTLS_TIMECOP
+/* the signing functions of a client's identity, with the signature declared public */
+static size_t tc_ecdsa_sign(const br_ec_impl *impl, const br_hash_class *hf, const void *hv,
+                            const br_ec_private_key *x, void *sig) {
+    /* what br_ecdsa_*_sign_asn1 does, in two steps: the raw signature (r, s) is public as soon as
+     * it is made, and the conversion to ASN.1 branches on its bytes */
+    unsigned char rsig[(66 << 1) + 12];
+    size_t r = br_ecdsa_sign_raw_get_default()(impl, hf, hv, x, rsig);
+    TC_PUBLIC(&r, sizeof r);
+    if (r == 0) return 0;
+    TC_PUBLIC(rsig, r);
+    r = br_ecdsa_raw_to_asn1(rsig, r);
+    memcpy(sig, rsig, r);
+    return r;
+}
+static uint32_t tc_rsa_sign(const unsigned char *oid, const unsigned char *hash, size_t hash_len,
+                            const br_rsa_private_key *sk, unsigned char *x) {
+    uint32_t r = br_rsa_pkcs1_sign_get_default()(oid, hash, hash_len, sk, x);
+    TC_PUBLIC(&r, sizeof r);
+    TC_PUBLIC(x, ((size_t)sk->n_bitlen + 7) / 8);
+    return r;
+}
+#define CLIENT_ECDSA_SIGN tc_ecdsa_sign
+#define CLIENT_RSA_SIGN tc_rsa_sign
+#else
+#define CLIENT_ECDSA_SIGN br_ecdsa_sign_asn1_get_default()
+#define CLIENT_RSA_SIGN br_rsa_pkcs1_sign_get_default()
+#endif
+
 static br_ec_impl ec_fast;
 
 static pthread_once_t ec_once = PTHREAD_ONCE_INIT;
@@ -1201,11 +1275,11 @@ gtls_conn *gtls_client_new(gtls_conf *c, const char *server_name,
     if (c->chain_len > 0) {
         if (c->key_type == BR_KEYTYPE_RSA)
             br_ssl_client_set_single_rsa(&t->u.client, c->chain, c->chain_len,
-                                         &c->rsa, br_rsa_pkcs1_sign_get_default());
+                                         &c->rsa, CLIENT_RSA_SIGN);
         else
             br_ssl_client_set_single_ec(&t->u.client, c->chain, c->chain_len,
                                         &c->ec, BR_KEYTYPE_SIGN, 0,
-                                        ec_best(), br_ecdsa_sign_asn1_get_default());
+                                        ec_best(), CLIENT_ECDSA_SIGN);
     }
     t->conf = c;
     snprintf(t->sni, sizeof t->sni, "%s", server_name ? server_name : "");
@@ -1261,6 +1335,12 @@ gtls_conn *gtls_server_new(gtls_conf *c, const char *const *alpn, size_t alpn_nu
         br_ssl_server_init_full_ec(&t->u.server, c->chain, c->chain_len,
                                    BR_KEYTYPE_EC, &c->ec);
     if (setup_common(t, c) != 0) { conn_discard(t); return NULL; }
+#ifdef GTLS_TIMECOP
+    if (c->key_type != BR_KEYTYPE_RSA)    /* the same policy as init_full_ec made, with our signer */
+        br_ssl_server_set_single_ec(&t->u.server, c->chain, c->chain_len, &c->ec,
+                                    BR_KEYTYPE_KEYX | BR_KEYTYPE_SIGN, BR_KEYTYPE_EC,
+                                    br_ssl_engine_get_ec(t->eng), tc_ecdsa_sign);
+#endif
     t->inner = t->u.server.policy_vtable;
     t->policy_vt = &policy_class;
     br_ssl_server_set_policy(&t->u.server, &t->policy_vt);
