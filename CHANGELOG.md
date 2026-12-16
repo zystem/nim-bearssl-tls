@@ -6,6 +6,13 @@ installed copies of one package by version alone, the first one it finds when tw
 commits with one version would let a program build against either. `tests/tversion.nim` checks
 that the version of the newest section is the one in `bearssl_tls.nimble`.
 
+## 0.3.11 (2026-12-17)
+
+No change of the code. The README, `docs/supported-versions.md` and `docs/verifying-releases.md` name
+the release v0.3.10 (the first release since v0.3.4, made 2026-12-16) and record how it was checked.
+Not done before the tag, as `docs/releasing.md` step 2 asks: `supported-versions.md` was updated after
+it, in this change.
+
 ## 0.3.10 (2026-12-16)
 
 No change of the library or the API: a third fuzz target.
