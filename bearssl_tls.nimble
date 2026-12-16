@@ -1,4 +1,4 @@
-version       = "0.3.12"
+version       = "0.3.13"
 author        = "zystem"
 description   = "I/O-free TLS 1.3 and 1.2 client and server on BearSSL (the zystem/BearSSL fork)"
 license       = "MIT"
@@ -20,7 +20,7 @@ from std/strutils import join
 
 const tests = ["tests/tengine.nim", "tests/tpeerid.nim", "tests/tmemory.nim",
                "tests/tcryptoimpl.nim", "tests/tgroup.nim", "tests/tidentity.nim", "tests/toptcert.nim", "tests/tmultimsg.nim", "tests/twipe.nim", "tests/texample.nim",
-               "tests/tversion.nim", "tests/tdocs.nim"]
+               "tests/tversion.nim", "tests/tdocs.nim", "tests/twycheproof.nim"]
 
 proc runAll(flags, tag: string; allowSkip = "") =
   # A nimcache per flag set and program: Nim reuses a C object built with other flags (tmemory and

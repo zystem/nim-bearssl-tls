@@ -1,0 +1,5 @@
+# Wycheproof test vectors (https://github.com/C2SP/wycheproof, Apache-2.0), testvectors_v1/.
+# Pinned by commit; tests/twycheproof.nim refuses a file whose SHA-256 differs.
+# The files are the ones of nim-bearssl tests/wycheproof (same commit), copied 2026-12-17.
+commit cb2308fa39a7451e03405ef4796d62dc9924d82d 2026-12-14
+sha256 35c3f5231cf25cc640b524d403461deee9e49441d5d915a3a25b2c8ff5adbe7d x25519_test.json
