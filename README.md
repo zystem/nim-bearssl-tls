@@ -62,8 +62,8 @@ Next: the same over real sockets, client and server
 
 | Way | For |
 |---|---|
-| `requires "https://github.com/zystem/nim-bearssl-tls#v0.3.4"` (a tag, or its commit) in your `.nimble` | a program that uses it; verify the release first ([docs/verifying-releases.md](docs/verifying-releases.md)) |
-| `nimble install bearssl_tls` (the name is in the nimble package list since 2026-12-15) | trying it; it installs the latest release (v0.3.4), checked in an empty nimble directory on 2026-12-15 |
+| `requires "https://github.com/zystem/nim-bearssl-tls#v0.3.10"` (a tag, or its commit) in your `.nimble` | a program that uses it; verify the release first ([docs/verifying-releases.md](docs/verifying-releases.md)) |
+| `nimble install bearssl_tls` (the name is in the nimble package list since 2026-12-15) | trying it; it installs the latest release (v0.3.10), checked in an empty nimble directory on 2026-12-17 |
 | `nimble install https://github.com/zystem/nim-bearssl-tls` | trying the head of `main` |
 | Without nimble: `--path:` the `src` of a checkout, and `NIM_BEARSSL` (or `--path:`) a checkout of the nim-bearssl fork with its submodule | a build machine with no network ([docs/building.md](docs/building.md)) |
 
