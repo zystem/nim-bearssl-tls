@@ -3,6 +3,7 @@
 /tests/*
 !/tests/*.nim
 !/tests/*.cfg
+!/tests/timecop-known.json
 !/tests/certs/
 /examples/*
 !/examples/*.nim

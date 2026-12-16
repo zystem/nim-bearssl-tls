@@ -6,6 +6,22 @@ installed copies of one package by version alone, the first one it finds when tw
 commits with one version would let a program build against either. `tests/tversion.nim` checks
 that the version of the newest section is the one in `bearssl_tls.nimble`.
 
+## 0.3.12 (2026-12-17)
+
+No change of the API, and none of the code of a normal build: the constant-time check of the
+private key.
+
+### Added
+- TIMECOP: `tests/timecop.nim` (handshakes under Valgrind with our private key marked undefined),
+  `tools/timecop.py` (runs each, reads the XML of Valgrind, JUnit result), `tests/timecop-known.json`
+  (nine reports of BearSSL that are by design, each with its reason). `gtls.c` has the marks under
+  `-DGTLS_TIMECOP`; without the macro they are nothing. The CI job `timecop`, part of "CI result".
+  `docs/timecop.md`.
+
+Run on 2026-12-17 locally (Valgrind 3.22.0): eight cases pass, in `-d:release` and `-O1`; the tool
+fails on a report that is not in the list and on an entry that no run saw. Not run: the job on
+GitHub, arm64, clang, dudect.
+
 ## 0.3.11 (2026-12-17)
 
 No change of the code. The README, `docs/supported-versions.md` and `docs/verifying-releases.md` name

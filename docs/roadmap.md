@@ -10,6 +10,9 @@ from 2026-12-10 (that is, in 2027); a delay is written here, and an item dropped
 - **The other hybrid groups** (SecP256r1MLKEM768, SecP384r1MLKEM1024): the engine has only
   X25519MLKEM768 (turned on by `enableMlkem768` since 0.2.0); a program that must agree "one of
   three" groups can require only the one there is. Waits for the engine.
+- **dudect** (a statistical timing run, hours, on GitHub Actions or Buildbot) and Wycheproof vectors
+  for the primitives the wrapper exposes: the next items of the cryptography checks; TIMECOP has
+  been in CI since 0.3.12 ([timecop.md](timecop.md)).
 - **Fuzz targets for the handshake**: tickets and session data from the peer (resumption, after the
   next BearSSL release). `parsePeerCert` has its target since 0.3.8, the server fed with a client's
   records since 0.3.9 and the client fed with a server's records since 0.3.10 ([fuzzing.md](fuzzing.md)).
