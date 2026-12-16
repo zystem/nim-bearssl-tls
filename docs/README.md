@@ -26,6 +26,7 @@ to do.
 - [SECURITY.md](../SECURITY.md): reporting a problem, what is supported
 
 ## I contribute
+- [fuzzing.md](fuzzing.md): the fuzz targets, how to run one, and how a finding becomes a test
 - [CONTRIBUTING.md](../CONTRIBUTING.md), [GOVERNANCE.md](../GOVERNANCE.md), [releasing.md](releasing.md), [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md), [DCO.md](../DCO.md)
 
 ## What kind of page is it
@@ -35,7 +36,7 @@ Each page is one kind ([Diátaxis](https://diataxis.fr/)); a page that would mix
 | Kind | Answers | Pages |
 |---|---|---|
 | **Tutorial** | "Show me it works" | [README, "Try it"](../README.md#try-it) |
-| **How-to** | "How do I ...?" | [guides/blocking-socket.md](guides/blocking-socket.md), [guides/chronos.md](guides/chronos.md), [production.md](production.md), [building.md](building.md), [troubleshooting.md](troubleshooting.md), [upgrading.md](upgrading.md), [verifying-releases.md](verifying-releases.md), [releasing.md](releasing.md) |
+| **How-to** | "How do I ...?" | [guides/blocking-socket.md](guides/blocking-socket.md), [guides/chronos.md](guides/chronos.md), [production.md](production.md), [building.md](building.md), [fuzzing.md](fuzzing.md), [troubleshooting.md](troubleshooting.md), [upgrading.md](upgrading.md), [verifying-releases.md](verifying-releases.md), [releasing.md](releasing.md) |
 | **Reference** | "What exactly does X do, and its default?" | [api.md](api.md), [supported-versions.md](supported-versions.md), [security-policies.md](security-policies.md) |
 | **Explanation** | "Why is it like this? Is it right for me?" | [faq.md](faq.md), [architecture.md](architecture.md), [threat-model.md](threat-model.md), [assurance-case.md](assurance-case.md), [roadmap.md](roadmap.md) |
 

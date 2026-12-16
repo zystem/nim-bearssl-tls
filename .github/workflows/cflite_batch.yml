@@ -1,0 +1,35 @@
+name: ClusterFuzzLite, long run
+
+# The long run: once a week, an hour per sanitizer of fuzzing of every target of fuzz/. It runs on
+# GitHub Actions, never on a laptop. Crashes are kept as artifacts of the run.
+on:
+  schedule:
+    - cron: "41 3 * * 3"
+  workflow_dispatch:
+
+permissions: read-all
+
+jobs:
+  fuzz:
+    name: fuzz (ClusterFuzzLite, ${{ matrix.sanitizer }}, one hour)
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        sanitizer: [address, undefined]
+    permissions:
+      security-events: write
+    steps:
+      - name: Build the fuzz targets
+        uses: google/clusterfuzzlite/actions/build_fuzzers@884713a6c30a92e5e8544c39945cd7cb630abcd1 # v1
+        with:
+          language: c
+          sanitizer: ${{ matrix.sanitizer }}
+      - name: Run the fuzz targets
+        uses: google/clusterfuzzlite/actions/run_fuzzers@884713a6c30a92e5e8544c39945cd7cb630abcd1 # v1
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          fuzz-seconds: 3600
+          mode: batch
+          sanitizer: ${{ matrix.sanitizer }}
+          output-sarif: true
