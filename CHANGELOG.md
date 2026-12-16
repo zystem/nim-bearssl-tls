@@ -6,6 +6,19 @@ installed copies of one package by version alone, the first one it finds when tw
 commits with one version would let a program build against either. `tests/tversion.nim` checks
 that the version of the newest section is the one in `bearssl_tls.nimble`.
 
+## 0.3.13 (2026-12-17)
+
+No change of the library or the API: a test.
+
+### Added
+- `tests/twycheproof.nim`: the 518 Wycheproof vectors of X25519 (pinned in `tests/wycheproof/LOCK`,
+  the same commit as `nim-bearssl`) put into the key_share of a TLS 1.3 ClientHello that a server
+  session reads: a share that gives a non-zero secret must be taken (ServerHello), one that gives
+  all zeros must get the alert 47. `docs/wycheproof.md`. `nimble test` runs it.
+
+Run on 2026-12-17: 487 taken, 31 refused, no deviation; the test fails when it expects no refusals.
+Not run: the ECDH vectors, ML-KEM, arm64, the job on GitHub.
+
 ## 0.3.12 (2026-12-17)
 
 No change of the API, and none of the code of a normal build: the constant-time check of the
