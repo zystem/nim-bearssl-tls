@@ -30,7 +30,8 @@ import xml.etree.ElementTree as ET
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BUILD = ROOT / "build" / "fuzz"
 TARGETS = {"peer_cert": ROOT / "fuzz" / "peer_cert.nim",
-           "server_records": ROOT / "fuzz" / "server_records.nim"}
+           "server_records": ROOT / "fuzz" / "server_records.nim",
+           "client_records": ROOT / "fuzz" / "client_records.nim"}
 SANITIZERS = "address,undefined"
 
 
@@ -43,13 +44,14 @@ def seeds() -> None:
         (out / f"{name}.der").write_bytes(base64.b64decode(body))
     (out / "empty").write_bytes(b"")
     print(f"seeds: {len(list(out.iterdir()))} files in {out}")
-    # the first flight of a real client, for each server configuration (written by a Nim program)
-    sr = ROOT / "fuzz" / "corpus" / "server_records"
-    subprocess.run(["nim", "c", "-r", "--hints:off", "--mm:orc", "--panics:on",
-                    "--nimcache:" + str(BUILD / "nimcache" / "server_records_seeds"),
-                    "-o:" + str(BUILD / "server_records_seeds"),
-                    str(ROOT / "fuzz" / "server_records_seeds.nim"), str(sr)], cwd=ROOT, check=True)
-    print(f"seeds: {len(list(sr.iterdir()))} files in {sr}")
+    # the first flight of a real peer, for each configuration (written by a Nim program each)
+    for name in ("server_records", "client_records"):
+        d = ROOT / "fuzz" / "corpus" / name
+        subprocess.run(["nim", "c", "-r", "--hints:off", "--mm:orc", "--panics:on",
+                        "--nimcache:" + str(BUILD / "nimcache" / f"{name}_seeds"),
+                        "-o:" + str(BUILD / f"{name}_seeds"),
+                        str(ROOT / "fuzz" / f"{name}_seeds.nim"), str(d)], cwd=ROOT, check=True)
+        print(f"seeds: {len(list(d.iterdir()))} files in {d}")
 
 
 def clang() -> str:

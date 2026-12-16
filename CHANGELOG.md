@@ -6,6 +6,19 @@ installed copies of one package by version alone, the first one it finds when tw
 commits with one version would let a program build against either. `tests/tversion.nim` checks
 that the version of the newest section is the one in `bearssl_tls.nimble`.
 
+## 0.3.10 (2026-12-16)
+
+No change of the library or the API: a third fuzz target.
+
+### Added
+- `fuzz/client_records.nim`: a libFuzzer target for a client session fed with a server's bytes
+  (`pushRecords`), in eight configurations, with a seed corpus of real server answers
+  (`fuzz/client_records_seeds.nim`, written by `tools/fuzz.py seeds`). It also checks that the
+  handshake never finishes with bytes that no server of ours made. `ci.yml` builds and runs it.
+
+Run on 2026-12-16: the target for 121 s (no finding), a negative test, and the ClusterFuzzLite image
+under AddressSanitizer and UBSan. Not run: the workflows on GitHub with this target, Linux arm64.
+
 ## 0.3.9 (2026-12-16)
 
 No change of the library or the API: a second fuzz target.
