@@ -1,18 +1,21 @@
 ## Wycheproof vectors (tests/wycheproof/, pinned in tests/wycheproof/LOCK) at the level of TLS: the
 ## key share of a ClientHello.
 ##
-## The vectors of a key exchange (X25519: `public` is what the other side sends) are put into the
-## key_share extension of a real TLS 1.3 ClientHello, and a server session reads it. Its answer is
-## the ServerHello (the share was taken), a HelloRetryRequest, or an alert. The shared secret is
-## not visible through this package's API, so what is checked is the decision, per flag of the
-## vector (a decision per flag is recorded in `decisions`; a vector whose result is `acceptable`
-## and has a flag with no decision fails the run, never a silent pass):
+## The vectors of a key exchange (X25519, ECDH on P-256, P-384 and P-521: `public` is what the other
+## side sends) are put into the key_share extension of a real TLS 1.3 ClientHello, and a server
+## session reads it. Its answer is the ServerHello (the share was taken), a HelloRetryRequest, or an
+## alert. The shared secret is not visible through this package's API, so what is checked is the
+## decision:
 ##
-##  -- `valid` and everything that gives a shared secret that is not all zeros: the server answers
-##     with a ServerHello (the share is taken and the handshake goes on);
-##  -- a shared secret of all zeros (low-order points; RFC 7748 lets an implementation refuse them,
-##     RFC 8446 says to abort the handshake with `illegal_parameter`): the server answers with the
-##     alert 47, and says nothing else.
+##  -- X25519: a share that gives a shared secret that is not all zeros is taken (a ServerHello); a
+##     shared secret of all zeros (low-order points; RFC 7748 lets an implementation refuse them,
+##     RFC 8446 says to abort the handshake) gets the alert 47 (`illegal_parameter`);
+##  -- ECDH: a `valid` point is taken; an `invalid` one (a point that is not on the curve, a point of
+##     another curve, a wrong encoding) and an `acceptable` one (a compressed point, which TLS 1.3
+##     does not allow in a key share) get the alert 47.
+##
+## A vector whose result is `acceptable` and has a flag with no decision fails the run (the
+## decisions are in `ecdhAcceptable` and `knownFlags`), never a silent pass.
 ##
 ## Each test prints how many vectors ran, were accepted, were refused as expected, were skipped
 ## (with the reasons), and how many deviated. A deviation is a failure.
@@ -90,6 +93,10 @@ const knownFlags = ["Normal", "Ktv", "EdgeCaseMultiplication", "EdgeCasePrivateK
 # Decisions: the server takes the share of every flag but the all-zero shared secret, which it
 # refuses with the alert 47 (checked below by the vector's own `shared`, not by the flag alone).
 # A flag that is not in this list is new in the vectors: the run fails and a decision is made.
+# ECDH: `acceptable` has one kind of vector, a compressed point (flags CompressedPublic and
+# CompressedPoint); TLS 1.3 allows only uncompressed points in a key share (RFC 8446, 4.2.8.2), so
+# the decision is to refuse it. Every other flag of an ECDH file is `valid` or `invalid`.
+const ecdhAcceptable = ["CompressedPublic", "CompressedPoint"]
 
 proc sha256Hex(s: string): string =
   var ctx: Sha256Context
@@ -129,35 +136,57 @@ suite "Wycheproof at the level of TLS: the key share of a ClientHello":
     check serverAnswer(base.withKeyShare(0x1d, newSeq[byte](32))) == aAlert47
     check serverAnswer(base.withKeyShare(0x1d, @[byte 1, 2, 3])) != aServerHello  # a short share
 
-  test "X25519 (x25519_test.json)":
-    let d = loadVectors("x25519_test.json")
+  proc runFile(file: string; group: int; ecdh: bool) =
+    ## One vector file: every vector goes into the key_share as `group` and the answer is judged.
+    let d = loadVectors(file)
     var t: Tally
     let zero = newSeq[byte](32)
     for g in d["testGroups"]:
       for v in g["tests"]:
         let id = $v["tcId"].getInt
         let flags = v["flags"].mapIt(it.getStr)
-        let unknown = flags.filterIt(it notin knownFlags)
-        if v["result"].getStr == "acceptable" and unknown.len > 0:
-          t.failures.add id & ": no decision for the flags " & $unknown
+        let verdict = v["result"].getStr
+        if verdict == "acceptable" and ecdh and not flags.allIt(it in ecdhAcceptable):
+          t.failures.add id & ": no decision for the flags " & $flags
+          continue
+        if verdict == "acceptable" and not ecdh and flags.anyIt(it notin knownFlags):
+          t.failures.add id & ": no decision for the flags " & $flags
           continue
         inc t.ran
-        let shared = unhex(v["shared"].getStr)
-        let got = serverAnswer(base.withKeyShare(0x1d, unhex(v["public"].getStr)))
-        let expectRefused = shared == zero
+        let got = serverAnswer(base.withKeyShare(group, unhex(v["public"].getStr)))
+        # What the server must do: refuse (the alert 47) or take the share (a ServerHello).
+        # X25519: refuse exactly when the shared secret is all zeros. ECDH: refuse `invalid`
+        # vectors (a point not on the curve, of another curve, a wrong encoding) and the
+        # `acceptable` ones, which are compressed points that TLS 1.3 forbids (RFC 8446, 4.2.8.2);
+        # take `valid` ones.
+        let expectRefused =
+          if ecdh: verdict != "valid"
+          else: unhex(v["shared"].getStr) == zero
         if expectRefused:
           if got == aAlert47: inc t.refused
           else:
             inc t.deviations
-            t.failures.add id & " " & $flags & ": all-zero shared secret, the answer was " & $got
+            t.failures.add id & " " & $flags & ": should be refused with the alert 47, the answer was " & $got
         else:
           if got == aServerHello: inc t.accepted
           else:
             inc t.deviations
             t.failures.add id & " " & $flags & ": the share should be taken, the answer was " & $got
-    echo "  x25519: " & $t.ran & " ran, " & $t.accepted & " accepted, " & $t.refused &
-               " refused as expected, " & $t.skipped & " skipped, " & $t.deviations & " deviations"
+    echo "  " & file & ": " & $t.ran & " ran, " & $t.accepted & " accepted, " & $t.refused &
+         " refused as expected, " & $t.skipped & " skipped, " & $t.deviations & " deviations"
     for f in t.failures[0 ..< min(t.failures.len, 10)]: checkpoint f
     check t.failures.len == 0
     check t.ran == d["numberOfTests"].getInt
-    check t.refused > 0 and t.accepted > 0
+    check t.accepted > 0 and t.refused > 0
+
+  test "X25519 (x25519_test.json)":
+    runFile("x25519_test.json", 0x1d, ecdh = false)
+
+  test "ECDH P-256 (ecdh_secp256r1_ecpoint_test.json)":
+    runFile("ecdh_secp256r1_ecpoint_test.json", 0x17, ecdh = true)
+
+  test "ECDH P-384 (ecdh_secp384r1_ecpoint_test.json)":
+    runFile("ecdh_secp384r1_ecpoint_test.json", 0x18, ecdh = true)
+
+  test "ECDH P-521 (ecdh_secp521r1_ecpoint_test.json)":
+    runFile("ecdh_secp521r1_ecpoint_test.json", 0x19, ecdh = true)
