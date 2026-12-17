@@ -66,6 +66,24 @@ static volatile unsigned tc_zero, tc_sink;
 int gtls_timecop_selftest(int what);
 #endif
 
+/* dudect (tests/dudect.nim), built with -DGTLS_DUDECT only: the time the server's signature took,
+ * measured around the signing call itself, so that what is compared is the signing and not the
+ * rest of the flight (the certificate of another key is of another length). */
+#ifdef GTLS_DUDECT
+static __thread long long dd_sign_ns;
+static long long dd_now(void) {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (long long)ts.tv_sec * 1000000000LL + ts.tv_nsec;
+}
+long long gtls_dudect_sign_ns(void) { return dd_sign_ns; }
+#define DD_START() long long dd_t0 = dd_now()
+#define DD_STOP() (dd_sign_ns = dd_now() - dd_t0)
+#else
+#define DD_START() ((void)0)
+#define DD_STOP() ((void)0)
+#endif
+
 /* A memset that the optimizer may not drop. A `memset` of memory that is freed next is a dead
  * store to a compiler, and with optimization it is gone: the secret stays in the freed block
  * (the audit of 2026-11-21 saw it missing in a release binary). Calling it through a volatile
@@ -901,7 +919,9 @@ static uint32_t policy_keyx(const br_ssl_server_policy_class **pctx, unsigned ch
 static size_t policy_sign(const br_ssl_server_policy_class **pctx, unsigned algo_id,
                           unsigned char *data, size_t hv_len, size_t len) {
     gtls_conn *t = (gtls_conn *)((char *)pctx - offsetof(gtls_conn, policy_vt));
+    DD_START();
     size_t r = (*t->inner)->do_sign(t->inner, algo_id, data, hv_len, len);
+    DD_STOP();
     TC_PUBLIC(&r, sizeof r);
     TC_PUBLIC(data, r);                 /* the signature goes to the peer */
     return r;
@@ -922,7 +942,9 @@ static size_t policy_sign13(const br_ssl_server_policy_class **pctx, const br_ha
                             const br_prng_class **rng, const unsigned char *hv, size_t hv_len,
                             unsigned char *sig, size_t sig_len) {
     gtls_conn *t = (gtls_conn *)((char *)pctx - offsetof(gtls_conn, policy_vt));
+    DD_START();
     size_t r = (*t->inner)->do_sign13(t->inner, hf, rng, hv, hv_len, sig, sig_len);
+    DD_STOP();
     TC_PUBLIC(&r, sizeof r);
     TC_PUBLIC(sig, r);
     return r;
