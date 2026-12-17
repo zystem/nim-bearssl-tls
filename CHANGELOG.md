@@ -6,6 +6,15 @@ installed copies of one package by version alone, the first one it finds when tw
 commits with one version would let a program build against either. `tests/tversion.nim` checks
 that the version of the newest section is the one in `bearssl_tls.nimble`.
 
+## 0.3.15 (2026-12-17)
+
+No change of the code. The README, `docs/supported-versions.md` and `docs/verifying-releases.md`
+name the release v0.3.14 (made 2026-12-17) as the latest and record how it was checked. The
+documents were updated after the tag, not before, as `docs/releasing.md` asks; the file now says
+how the next release avoids it (the pull request that bumps the version also names the release).
+The check `nimble install bearssl_tls` needs an empty `HOME` too: with only `NIMBLE_DIR` set it
+installed 0.3.10, from an older clone in `~/.nimble/pkgcache`.
+
 ## 0.3.14 (2026-12-17)
 
 No change of the library or the API: more vectors in a test.

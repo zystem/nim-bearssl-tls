@@ -20,7 +20,11 @@ new feature the second; a break of compatibility the first (the second while it 
 2. [supported-versions.md](supported-versions.md) names the release as the latest, and
    [vex/bearssl_tls.openvex.json](../vex/bearssl_tls.openvex.json) is current: raise its `version`
    and `timestamp` if a statement changed ([security-policies.md](security-policies.md)). If either
-   needs a change, it goes in through a pull request (and so with a new version) first.
+   needs a change, it goes in through a pull request (and so with a new version) first. So the
+   release is made from that pull request's version: the one that bumps `bearssl_tls.nimble`, names
+   the release in `supported-versions.md` and in the README, and has its changelog section. The tag
+   goes on the commit that pull request makes on `main`. (v0.3.10 and v0.3.14 were tagged first and
+   the documents followed; the next release does not repeat that.)
 3. `python3 tools/release_files.py check vX.Y.Z` says the tag, `bearssl_tls.nimble` and
    `CHANGELOG.md` agree.
 
