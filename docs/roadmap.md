@@ -12,8 +12,7 @@ from 2026-12-10 (that is, in 2027); a delay is written here, and an item dropped
   three" groups can require only the one there is. Waits for the engine.
 - **The cryptography checks**: TIMECOP has been in CI since 0.3.12 ([timecop.md](timecop.md)), the
   Wycheproof vectors of key shares since 0.3.13 and 0.3.14 ([wycheproof.md](wycheproof.md)), the
-  dudect run since 0.3.16 ([dudect.md](dudect.md), the first long run not yet made). Next: RSA and
-  P-384 in dudect, and tlsfuzzer against a server.
+  dudect run since 0.3.16 ([dudect.md](dudect.md), the first long run not yet made). Next: P-384 in dudect (RSA 2048 since 0.3.17), and tlsfuzzer against a server.
 - **Fuzz targets for the handshake**: tickets and session data from the peer (resumption, after the
   next BearSSL release). `parsePeerCert` has its target since 0.3.8, the server fed with a client's
   records since 0.3.9 and the client fed with a server's records since 0.3.10 ([fuzzing.md](fuzzing.md)).

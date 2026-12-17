@@ -2,7 +2,8 @@
 ## secret (Reparaz, Balasch, Verbauwhede, "Dude, is my code constant time?", 2016). Two classes of
 ## input are measured in random order; a Welch t-test on the two sets of timings says whether they
 ## differ. Here the secret is the private key of a server (EC P-256): class 0 is one fixed key
-## (four configurations of it), class 1 four different keys, and what is timed is the signing in
+## (four configurations of it), class 1 four different keys of the same kind and size (EC P-256 and
+## RSA 2048), and what is timed is the signing in
 ## the handshake: gtls.c (built here with -DGTLS_DUDECT) times the call of the signing function
 ## itself, so the length of the certificate of another key, which changes the rest of the flight,
 ## is not in the number. The same ClientHello is replayed in every measurement.
@@ -128,18 +129,17 @@ proc compareScenario(name: string; leaky: bool): Scenario =
       sink += int(if leaky: leakyCompare(secret, guessBuf) else: ctCompare(secret, guessBuf))
     float((getMonoTime() - t0).inNanoseconds))
 
-proc signScenario(name: string; version: TlsVersion): Scenario =
-  ## Server signing. Class 0: the same key (alice), in four configurations of its own; class 1:
-  ## four different keys, one configuration each. Each class picks one of its four at random, so
-  ## both classes touch four objects in memory in the same way and what differs is the key itself.
-  let others = ["server", "client", "ident/bob", "ident/carol"]
-  var same, differ: seq[TlsConfig]
+proc signScenario(name: string; version: TlsVersion; same: string; others: array[4, string]): Scenario =
+  ## Server signing. Class 0: the same key (`same`: a file name under tests/certs without the
+  ## extension), in four configurations of its own; class 1: four different keys of the same kind and
+  ## size, one configuration each. Each class picks one of its four at random, so both classes touch
+  ## four objects in memory in the same way and what differs is the key itself.
+  var sameCfg, differ: seq[TlsConfig]
   for i in 0 ..< 4:
-    let a = tlsServerConfig(pem"ident/alice.pem", pem"ident/alice.key")
+    let a = tlsServerConfig(pem(same & ".pem"), pem(same & ".key"))
     a.setVersions(version, version)
-    same.add a
-    let k = others[i]
-    let b = tlsServerConfig(pem(k & ".pem"), pem(k & ".key"))
+    sameCfg.add a
+    let b = tlsServerConfig(pem(others[i] & ".pem"), pem(others[i] & ".key"))
     b.setVersions(version, version)
     differ.add b
   let cc = tlsClientConfig(pem"ca.pem")
@@ -147,13 +147,17 @@ proc signScenario(name: string; version: TlsVersion): Scenario =
   let hello = newClientTls(cc, "localhost", ["h2"]).pullRecords()
   var rng = initRand(0x5eed)
   Scenario(name: name, expectLeak: false, measure: proc (cls: int): float =
-    let cfg = if cls == 0: same[rng.rand(3)] else: differ[rng.rand(3)]
+    let cfg = if cls == 0: sameCfg[rng.rand(3)] else: differ[rng.rand(3)]
     let s = newServerTls(cfg, ["h2"])
     discard s.pushRecords(hello)
     let r = s.pullRecords()
     doAssert r.len > 0, "the server sent nothing"
     s.close()
     float(gtls_dudect_sign_ns()))     # the time of the signing call, taken inside gtls.c
+
+const
+  ecOthers = ["server", "client", "ident/bob", "ident/carol"]
+  rsaOthers = ["rsa2048/a", "rsa2048/b", "rsa2048/c", "rsa2048/d"]
 
 # ----------------------------------------------------------------------------- the run
 
@@ -226,8 +230,10 @@ when isMainModule:
   var outcomes: seq[Outcome]
   for (sc, secs) in [(compareScenario("selftest-leaky-compare", true), selfSeconds),
                      (compareScenario("selftest-constant-time-compare", false), selfSeconds),
-                     (signScenario("sign-ec-p256-tls13", tls13), seconds),
-                     (signScenario("sign-ec-p256-tls12", tls12), seconds)]:
+                     (signScenario("sign-ec-p256-tls13", tls13, "ident/alice", ecOthers), seconds),
+                     (signScenario("sign-ec-p256-tls12", tls12, "ident/alice", ecOthers), seconds),
+                     (signScenario("sign-rsa2048-tls13", tls13, "rsaserver", rsaOthers), seconds),
+                     (signScenario("sign-rsa2048-tls12", tls12, "rsaserver", rsaOthers), seconds)]:
     echo "dudect ", sc.name, " for ", secs, " s"
     let o = run(sc, secs)
     echo "dudect ", sc.name, ": ", (if o.failure.len > 0: "FAILED: " & o.failure else: "ok"),

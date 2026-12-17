@@ -1,7 +1,7 @@
 name: dudect
 
 # The statistical constant-time check (tests/dudect.nim, docs/dudect.md): the time of the signing of a
-# server handshake, fixed key against other keys, Welch t-test. It takes hours, so it is not part
+# server handshake (EC P-256 and RSA 2048, TLS 1.3 and 1.2), fixed key against other keys, Welch t-test. It takes hours, so it is not part
 # of ci.yml and never runs on a laptop; it runs here on a schedule and by hand. It fails the run
 # when |t| is above 10, and says how long it really ran.
 on:
@@ -10,8 +10,8 @@ on:
   workflow_dispatch:
     inputs:
       seconds:
-        description: "Seconds for each of the two signing scenarios (the default is 1.5 hours each)"
-        default: "5400"
+        description: "Seconds for each of the four signing scenarios (the default is 1 hour each)"
+        default: "3600"
 
 permissions:
   contents: read
@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 340
     env:
-      SECONDS_EACH: ${{ inputs.seconds || '5400' }}
+      SECONDS_EACH: ${{ inputs.seconds || '3600' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
