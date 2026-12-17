@@ -6,6 +6,16 @@ installed copies of one package by version alone, the first one it finds when tw
 commits with one version would let a program build against either. `tests/tversion.nim` checks
 that the version of the newest section is the one in `bearssl_tls.nimble`.
 
+## 0.3.17 (2026-12-17)
+
+No change of the API, and none of the code of a normal build: dudect covers RSA.
+
+### Added
+- dudect: two scenarios with an RSA 2048 server key (TLS 1.3, RSA-PSS, and TLS 1.2, PKCS#1 v1.5),
+  the key `rsaserver` against four other keys of the same size (`tests/certs/rsa2048/`, self-signed,
+  made on 2026-12-17). A try of 30 s on the laptop: |t| 1.53 and 2.29. The run of `dudect.yml` has
+  four scenarios now, so the default is 3600 s each (four hours).
+
 ## 0.3.16 (2026-12-17)
 
 No change of the API, and none of the code of a normal build: the statistical timing check.

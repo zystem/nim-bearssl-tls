@@ -11,11 +11,12 @@ time does, which also catches what the compiler or the CPU did to the code.
 
 ## What is measured
 
-The secret is the private key of a server (EC P-256). Class 0: one key (`alice`), in four
-configurations of it. Class 1: four other keys, one configuration each. Each measurement makes a
+The secret is the private key of a server: EC P-256 or RSA 2048. Class 0: one key (`alice`, or
+`rsaserver`), in four configurations of it. Class 1: four other keys of the same kind and size, one
+configuration each (`tests/certs/rsa2048/` holds four RSA keys made for this). Each measurement makes a
 server session, replays one fixed ClientHello, and reads the time of the call of the signing
 function that `gtls.c` makes in the handshake (`gtls.c` built with `-DGTLS_DUDECT` takes the time
-around that call; a normal build has no trace of it). TLS 1.3 and TLS 1.2 are two scenarios.
+around that call; a normal build has no trace of it). TLS 1.3 and TLS 1.2 for each kind of key make four scenarios.
 
 Two things were learned on the way and are kept, because they decide whether a number means
 anything:
@@ -37,8 +38,8 @@ build/dudect/dudect --seconds:420 --selftest-seconds:10
 
 That is a short run: it shows the harness works, and its numbers say little. The real run takes
 hours, is not made on a laptop, and is the workflow `dudect.yml` (GitHub Actions): every Sunday at
-04:17 UTC and by hand (`workflow_dispatch`, the input `seconds` is the time of each of the two signing
-scenarios, 5400 s by default). It prints, for each scenario, the number of measurements, the largest
+04:17 UTC and by hand (`workflow_dispatch`, the input `seconds` is the time of each of the four signing
+scenarios, 3600 s by default, four hours in all). It prints, for each scenario, the number of measurements, the largest
 |t| over the uncut set and the 100 sets cut at percentiles (as dudect does, because the long tail of
 a noisy machine hides a small difference), and the seconds it really ran; the result is the JUnit
 XML `build/junit/dudect/dudect.xml` (artifact `dudect`, read by `tools/check_junit.py`).
@@ -68,10 +69,11 @@ is in BearSSL, it is BearSSL's to fix and is told to its session; never lower th
 ## What it covers and what it does not
 
 Covers: the time of the signing call, TLS 1.3 and TLS 1.2, ECDSA P-256 with five keys of
-`tests/certs`, on the CPU of the runner.
+`tests/certs` and RSA 2048 with five keys (RSA-PSS in TLS 1.3, PKCS#1 v1.5 in TLS 1.2), on the CPU
+of the runner.
 
-Does not cover: RSA keys (the repository has one 2048-bit key; two classes of keys of one size need
-more); P-384 and P-521; the client's key in mutual TLS; the ephemeral keys and the record keys; the
+Does not cover: RSA of other sizes (a key of another size takes another time, so two classes must be
+of one size); P-384 and P-521; the client's key in mutual TLS; the ephemeral keys and the record keys; the
 comparison of Finished and the AEAD tags (BearSSL's); another CPU. Five keys are few: a leak that
 depends on a property that none of them has (a very small private scalar, say) is not seen.
 
@@ -83,5 +85,5 @@ Run on 2026-12-17, laptop, Linux x86-64, Nim 2.4.0, `-d:release`, gcc: the self-
 |t| of TLS 1.3 grew with the number of measurements (2.1 at 375 000, 3.4 at 745 000, 4.4 at 1.03 million),
 so this short run does not say the time is independent of the key, and does not say it is not.
 
-Not run: the long run on GitHub Actions (hours); another CPU; RSA, P-384, P-521. The long run is the
+Not run: the long run on GitHub Actions (hours); another CPU; P-384, P-521, RSA 3072 and 4096. The long run is the
 result that counts.
