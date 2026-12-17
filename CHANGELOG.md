@@ -6,6 +6,20 @@ installed copies of one package by version alone, the first one it finds when tw
 commits with one version would let a program build against either. `tests/tversion.nim` checks
 that the version of the newest section is the one in `bearssl_tls.nimble`.
 
+## 0.3.14 (2026-12-17)
+
+No change of the library or the API: more vectors in a test.
+
+### Added
+- `tests/twycheproof.nim` runs the Wycheproof vectors of ECDH on P-256 (355), P-384 (790) and P-521
+  (661) the same way as X25519: the point goes into the key_share of a TLS 1.3 ClientHello; a
+  `valid` point must be taken, an `invalid` one (not on the curve, another curve, a wrong
+  encoding) and a compressed one must get the alert 47. The three files are in
+  `tests/wycheproof/` and pinned by SHA-256 in `LOCK`.
+
+Run on 2026-12-17: no deviation in any of the four files; the test fails when it expects no
+refusals. Not run: the job on GitHub, ML-KEM, a TLS 1.2 server.
+
 ## 0.3.13 (2026-12-17)
 
 No change of the library or the API: a test.
