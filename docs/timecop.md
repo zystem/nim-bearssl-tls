@@ -85,8 +85,7 @@ from random numbers; they are not ours to mark); the AEAD tags and the compariso
 (BearSSL's; the TLS 1.2 Finished is compared with plain `memcmp`, told to BearSSL); another CPU
 (the code BearSSL picks differs on arm64); a compiler other than gcc (a compiler may turn a mask
 into a branch, which is why the check runs on the built binary); and the timing itself: Valgrind
-sees data dependence, not time. The statistical run (dudect, hours, on GitHub Actions or Buildbot)
-is the next item and is not here.
+sees data dependence, not time. The statistical run (dudect, hours, on GitHub Actions) is [dudect.md](dudect.md).
 
 ## What was and was not run
 
@@ -94,5 +93,5 @@ Run on 2026-12-17, Linux x86-64, Valgrind 3.22.0, Nim 2.4.0, gcc: the eight case
 `-d:release` and in `-O1`, all passing; the tool made to fail by removing one entry of the list
 (it named the place) and by adding an entry that no run saw (it failed on the stale entry).
 
-Not run: the job on GitHub; Linux arm64; clang; dudect; the key kinds not in `tests/certs` (P-384,
+Not run: Linux arm64; clang; the key kinds not in `tests/certs` (P-384,
 P-521, RSA 4096 as a server key).

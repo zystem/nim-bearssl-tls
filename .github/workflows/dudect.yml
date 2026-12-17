@@ -1,0 +1,47 @@
+name: dudect
+
+# The statistical constant-time check (tests/dudect.nim, docs/dudect.md): the time of the signing of a
+# server handshake, fixed key against other keys, Welch t-test. It takes hours, so it is not part
+# of ci.yml and never runs on a laptop; it runs here on a schedule and by hand. It fails the run
+# when |t| is above 10, and says how long it really ran.
+on:
+  schedule:
+    - cron: "17 4 * * 0"            # Sundays 04:17 UTC
+  workflow_dispatch:
+    inputs:
+      seconds:
+        description: "Seconds for each of the two signing scenarios (the default is 1.5 hours each)"
+        default: "5400"
+
+permissions:
+  contents: read
+
+jobs:
+  dudect:
+    name: dudect (timing of the signing, Welch t-test)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    env:
+      SECONDS_EACH: ${{ inputs.seconds || '5400' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jiro4989/setup-nim-action@08957181dc5baf5f8446497598f798020a03e66a # v2.5.1
+        with:
+          nim-version: "2.4.0"
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: nimble install -y --depsOnly
+      - run: nim c -d:release --hints:off -o:build/dudect/dudect tests/dudect.nim
+      - name: Run
+        run: build/dudect/dudect --seconds:${SECONDS_EACH:?} --junit:build/junit/dudect
+      - name: The verdict from the JUnit XML
+        if: always()
+        run: python3 -I tools/check_junit.py build/junit/dudect dudect
+      - name: Keep the JUnit XML
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dudect
+          path: build/junit/dudect/
+          if-no-files-found: error

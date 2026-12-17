@@ -6,6 +6,20 @@ installed copies of one package by version alone, the first one it finds when tw
 commits with one version would let a program build against either. `tests/tversion.nim` checks
 that the version of the newest section is the one in `bearssl_tls.nimble`.
 
+## 0.3.16 (2026-12-17)
+
+No change of the API, and none of the code of a normal build: the statistical timing check.
+
+### Added
+- dudect: `tests/dudect.nim` (Welch t-test on the time of the server's signing, a fixed key against
+  four others, with percentile cuts, two self-tests, JUnit XML), `gtls.c` times the signing call
+  under `-DGTLS_DUDECT` only, and the workflow `dudect.yml` runs it for hours on GitHub Actions
+  (Sundays 04:17 UTC and by hand). `docs/dudect.md`.
+
+Run on 2026-12-17 on a laptop, short (420 s for each of TLS 1.3 and TLS 1.2): |t| 4.42 and 3.72, the
+first growing with the number of measurements; the self-tests behave. Not run: the long run, another
+CPU, RSA, P-384, P-521.
+
 ## 0.3.15 (2026-12-17)
 
 No change of the code. The README, `docs/supported-versions.md` and `docs/verifying-releases.md`

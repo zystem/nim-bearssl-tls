@@ -29,6 +29,7 @@ to do.
 - [fuzzing.md](fuzzing.md): the fuzz targets, how to run one, and how a finding becomes a test
 - [wycheproof.md](wycheproof.md): the Wycheproof vectors of key exchanges, run against a server session
 - [timecop.md](timecop.md): the constant-time check of the private key under Valgrind, and what it does not cover
+- [dudect.md](dudect.md): the statistical timing check of the signature (long run on GitHub Actions)
 - [CONTRIBUTING.md](../CONTRIBUTING.md), [GOVERNANCE.md](../GOVERNANCE.md), [releasing.md](releasing.md), [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md), [DCO.md](../DCO.md)
 
 ## What kind of page is it
@@ -38,7 +39,7 @@ Each page is one kind ([Diátaxis](https://diataxis.fr/)); a page that would mix
 | Kind | Answers | Pages |
 |---|---|---|
 | **Tutorial** | "Show me it works" | [README, "Try it"](../README.md#try-it) |
-| **How-to** | "How do I ...?" | [guides/blocking-socket.md](guides/blocking-socket.md), [guides/chronos.md](guides/chronos.md), [production.md](production.md), [building.md](building.md), [fuzzing.md](fuzzing.md), [timecop.md](timecop.md), [wycheproof.md](wycheproof.md), [troubleshooting.md](troubleshooting.md), [upgrading.md](upgrading.md), [verifying-releases.md](verifying-releases.md), [releasing.md](releasing.md) |
+| **How-to** | "How do I ...?" | [guides/blocking-socket.md](guides/blocking-socket.md), [guides/chronos.md](guides/chronos.md), [production.md](production.md), [building.md](building.md), [fuzzing.md](fuzzing.md), [timecop.md](timecop.md), [dudect.md](dudect.md), [wycheproof.md](wycheproof.md), [troubleshooting.md](troubleshooting.md), [upgrading.md](upgrading.md), [verifying-releases.md](verifying-releases.md), [releasing.md](releasing.md) |
 | **Reference** | "What exactly does X do, and its default?" | [api.md](api.md), [supported-versions.md](supported-versions.md), [security-policies.md](security-policies.md) |
 | **Explanation** | "Why is it like this? Is it right for me?" | [faq.md](faq.md), [architecture.md](architecture.md), [threat-model.md](threat-model.md), [assurance-case.md](assurance-case.md), [roadmap.md](roadmap.md) |
 
