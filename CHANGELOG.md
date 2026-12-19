@@ -6,6 +6,17 @@ installed copies of one package by version alone, the first one it finds when tw
 commits with one version would let a program build against either. `tests/tversion.nim` checks
 that the version of the newest section is the one in `bearssl_tls.nimble`.
 
+## 0.3.19 (2026-12-19)
+
+No change of the API, and none of the code of a normal build: the documents name the release v0.3.19.
+
+### Changed
+- `README.md`, `docs/supported-versions.md` and `docs/verifying-releases.md` name v0.3.19 as the
+  latest release, made from this version as `docs/releasing.md` asks. 0.3.15 to 0.3.18 are listed as
+  not released as files (their changes, dudect and tlsfuzzer among them, are in 0.3.19). The check of
+  the release by a user is not run yet: its row in `verifying-releases.md` says so and is filled
+  after the tag.
+
 ## 0.3.18 (2026-12-18)
 
 No change of the API, and none of the code of a normal build: tlsfuzzer against a server.
