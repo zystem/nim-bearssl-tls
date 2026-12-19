@@ -6,6 +6,16 @@ installed copies of one package by version alone, the first one it finds when tw
 commits with one version would let a program build against either. `tests/tversion.nim` checks
 that the version of the newest section is the one in `bearssl_tls.nimble`.
 
+## 0.3.20 (2026-12-19)
+
+No change of the API, and none of the code of a normal build: the check of v0.3.19 is recorded.
+
+### Changed
+- `docs/verifying-releases.md` and the install row of `README.md` record how v0.3.19 was checked on
+  2026-12-19: tag signature, SHA-256, `cosign verify-blob` of the three files, `gh attestation
+  verify`, and `nimble install` with an empty nimble directory, an empty `HOME` and an empty working
+  folder. The check by someone other than the maintainer is still not run.
+
 ## 0.3.19 (2026-12-19)
 
 No change of the API, and none of the code of a normal build: the documents name the release v0.3.19.
