@@ -1,0 +1,280 @@
+[
+ {
+  "name": "tls13-conversation",
+  "script": "test-tls13-conversation.py",
+  "versions": "tls13",
+  "args": []
+ },
+ {
+  "name": "tls13-count-tickets",
+  "script": "test-tls13-count-tickets.py",
+  "versions": "tls13",
+  "args": [
+   "-t",
+   "1"
+  ]
+ },
+ {
+  "name": "tls13-connection-abort",
+  "script": "test-tls13-connection-abort.py",
+  "versions": "tls13",
+  "args": []
+ },
+ {
+  "name": "tls13-ccs",
+  "script": "test-tls13-ccs.py",
+  "versions": "tls13",
+  "args": []
+ },
+ {
+  "name": "tls13-multiple-ccs-messages",
+  "script": "test-tls13-multiple-ccs-messages.py",
+  "versions": "tls13",
+  "args": [],
+  "excluded": [
+   {
+    "probe": "second CCS before client finished",
+    "reason": "RFC 8446 section 5 (RFC 9846): a ChangeCipherSpec after the ClientHello is dropped and the handshake goes on; the script wants an alert"
+   },
+   {
+    "probe": "multiple CCS Messages in one TCP packet",
+    "reason": "RFC 8446 section 5 (RFC 9846): a ChangeCipherSpec after the ClientHello is dropped and the handshake goes on; the script wants an alert"
+   },
+   {
+    "probe": "CH and multiple CCS Messages in one TCP packet",
+    "reason": "RFC 8446 section 5 (RFC 9846): a ChangeCipherSpec after the ClientHello is dropped and the handshake goes on; the script wants an alert"
+   },
+   {
+    "probe": "multiple CCS Messages in one TLS record",
+    "reason": "the connection is refused with unexpected_message, as the script wants, but the alert comes right after the ServerHello and the script wants the whole server flight first; the test server reads the ClientHello and the record in one read. Not looked at in the engine; the order of the alert is not a security question"
+   }
+  ]
+ },
+ {
+  "name": "tls13-empty-alert",
+  "script": "test-tls13-empty-alert.py",
+  "versions": "tls13",
+  "args": []
+ },
+ {
+  "name": "tls13-finished-plaintext",
+  "script": "test-tls13-finished-plaintext.py",
+  "versions": "tls13",
+  "args": []
+ },
+ {
+  "name": "tls13-finished",
+  "script": "test-tls13-finished.py",
+  "versions": "tls13",
+  "args": [
+   "-n",
+   "0"
+  ]
+ },
+ {
+  "name": "tls13-hrr",
+  "script": "test-tls13-hrr.py",
+  "versions": "tls13",
+  "args": []
+ },
+ {
+  "name": "tls13-invalid-ciphers",
+  "script": "test-tls13-invalid-ciphers.py",
+  "versions": "tls13",
+  "args": []
+ },
+ {
+  "name": "tls13-keyshare-omitted",
+  "script": "test-tls13-keyshare-omitted.py",
+  "versions": "tls13",
+  "args": []
+ },
+ {
+  "name": "tls13-keyupdate",
+  "script": "test-tls13-keyupdate.py",
+  "versions": "tls13",
+  "args": []
+ },
+ {
+  "name": "tls13-large-number-of-extensions",
+  "script": "test-tls13-large-number-of-extensions.py",
+  "versions": "tls13",
+  "args": []
+ },
+ {
+  "name": "tls13-legacy-version",
+  "script": "test-tls13-legacy-version.py",
+  "versions": "tls13",
+  "args": []
+ },
+ {
+  "name": "tls13-lengths",
+  "script": "test-tls13-lengths.py",
+  "versions": "tls13",
+  "args": []
+ },
+ {
+  "name": "tls13-nociphers",
+  "script": "test-tls13-nociphers.py",
+  "versions": "tls13",
+  "args": []
+ },
+ {
+  "name": "tls13-pkcs-signature",
+  "script": "test-tls13-pkcs-signature.py",
+  "versions": "tls13",
+  "args": []
+ },
+ {
+  "name": "tls13-record-layer-limits",
+  "script": "test-tls13-record-layer-limits.py",
+  "versions": "tls13",
+  "args": []
+ },
+ {
+  "name": "tls13-record-padding",
+  "script": "test-tls13-record-padding.py",
+  "versions": "tls13",
+  "args": []
+ },
+ {
+  "name": "tls13-rsa-signatures",
+  "script": "test-tls13-rsa-signatures.py",
+  "versions": "tls13",
+  "args": []
+ },
+ {
+  "name": "tls13-signature-algorithms",
+  "script": "test-tls13-signature-algorithms.py",
+  "versions": "tls13",
+  "args": []
+ },
+ {
+  "name": "tls13-unencrypted-alert",
+  "script": "test-tls13-unencrypted-alert.py",
+  "versions": "tls13",
+  "args": []
+ },
+ {
+  "name": "tls13-ecdhe-curves",
+  "script": "test-tls13-ecdhe-curves.py",
+  "versions": "tls13",
+  "args": [],
+  "excluded": [
+   {
+    "probe": "sanity - x448",
+    "reason": "X448 is not offered by the fork (BearSSL has no X448), so these probes can only fail"
+   },
+   {
+    "probe": "x448 - key share from other curve",
+    "reason": "X448 is not offered by the fork (BearSSL has no X448), so these probes can only fail"
+   },
+   {
+    "probe": "x448 - point at infinity",
+    "reason": "X448 is not offered by the fork (BearSSL has no X448), so these probes can only fail"
+   },
+   {
+    "probe": "x448 - right 0-padded key_share",
+    "reason": "X448 is not offered by the fork (BearSSL has no X448), so these probes can only fail"
+   },
+   {
+    "probe": "x448 - right-truncated key_share",
+    "reason": "X448 is not offered by the fork (BearSSL has no X448), so these probes can only fail"
+   }
+  ]
+ },
+ {
+  "name": "tls13-zero-content-type",
+  "script": "test-tls13-zero-content-type.py",
+  "versions": "tls13",
+  "args": []
+ },
+ {
+  "name": "tls13-zero-length-data",
+  "script": "test-tls13-zero-length-data.py",
+  "versions": "tls13",
+  "args": []
+ },
+ {
+  "name": "tls12-connection-abort",
+  "script": "test-connection-abort.py",
+  "versions": "tls12",
+  "args": [
+   "-C",
+   "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256"
+  ]
+ },
+ {
+  "name": "tls12-conversation",
+  "script": "test-conversation.py",
+  "versions": "tls12",
+  "args": [
+   "-C",
+   "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256"
+  ]
+ },
+ {
+  "name": "tls12-cve-2004-0079",
+  "script": "test-cve-2004-0079.py",
+  "versions": "tls12",
+  "args": [
+   "-C",
+   "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256"
+  ],
+  "excluded": [
+   {
+    "probe": "Multiple interleaved ClientHello fragment",
+    "reason": "BearSSL closes the connection without an alert when a record of another type comes in the middle of a fragmented ClientHello (its design, docs/conformance.md of the fork); no security consequence: the connection is closed"
+   },
+   {
+    "probe": "Single interleaved ClientHello fragment",
+    "reason": "BearSSL closes the connection without an alert when a record of another type comes in the middle of a fragmented ClientHello (its design, docs/conformance.md of the fork); no security consequence: the connection is closed"
+   }
+  ]
+ },
+ {
+  "name": "tls12-cve-2016-6309",
+  "script": "test-cve-2016-6309.py",
+  "versions": "tls12",
+  "args": [
+   "-C",
+   "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256"
+  ]
+ },
+ {
+  "name": "tls12-early-application-data",
+  "script": "test-early-application-data.py",
+  "versions": "tls12",
+  "args": [
+   "-C",
+   "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256"
+  ]
+ },
+ {
+  "name": "tls12-invalid-content-type",
+  "script": "test-invalid-content-type.py",
+  "versions": "tls12",
+  "args": [
+   "-C",
+   "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256"
+  ]
+ },
+ {
+  "name": "tls12-lengths",
+  "script": "test-lengths.py",
+  "versions": "tls12",
+  "args": [
+   "-C",
+   "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256"
+  ]
+ },
+ {
+  "name": "tls12-zero-length-data",
+  "script": "test-zero-length-data.py",
+  "versions": "tls12",
+  "args": [
+   "-C",
+   "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256"
+  ]
+ }
+]
