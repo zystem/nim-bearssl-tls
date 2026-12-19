@@ -6,6 +6,19 @@ installed copies of one package by version alone, the first one it finds when tw
 commits with one version would let a program build against either. `tests/tversion.nim` checks
 that the version of the newest section is the one in `bearssl_tls.nimble`.
 
+## 0.3.18 (2026-12-18)
+
+No change of the API, and none of the code of a normal build: tlsfuzzer against a server.
+
+### Added
+- `tests/tlsfuzzer_server.nim` (a test server) and `tools/tlsfuzzer.py` with `tools/tlsfuzzer-gate.json`:
+  33 scripts of tlsfuzzer (25 for TLS 1.3, 8 for TLS 1.2, pinned commits) run against a server made
+  with this package; the probes that are left out have their reasons in the file. The job `tlsfuzzer`
+  of `ci.yml` runs them on every pull request ([docs/tlsfuzzer.md](docs/tlsfuzzer.md)). Nothing in the
+  package was changed by what the scripts found: they found nothing that needed a change (the
+  failures that were looked at were the test server's, or the way the fork treats an error, which is
+  in its documents).
+
 ## 0.3.17 (2026-12-17)
 
 No change of the API, and none of the code of a normal build: dudect covers RSA.

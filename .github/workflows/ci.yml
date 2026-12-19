@@ -171,6 +171,35 @@ jobs:
           path: build/timecop/junit/
           if-no-files-found: error
 
+  tlsfuzzer:
+    # The scripts of tlsfuzzer (pinned by commit) against a server made with this package
+    # (tests/tlsfuzzer_server.nim): TLS 1.3 and TLS 1.2, one after the other. The list and the
+    # probes that are left out, each with its reason, are tools/tlsfuzzer-gate.json (docs/tlsfuzzer.md).
+    name: tlsfuzzer (scripts against a server)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jiro4989/setup-nim-action@08957181dc5baf5f8446497598f798020a03e66a # v2.5.1
+        with:
+          nim-version: "2.4.0"
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: nimble install -y --depsOnly
+      - run: python3 -I tools/tlsfuzzer.py gate --key rsa
+      - name: The verdict from the JUnit XML
+        run: python3 -I tools/check_junit.py build/junit/tlsfuzzer tlsfuzzer
+      - name: Keep the JUnit XML and the server logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tlsfuzzer
+          path: |
+            build/junit/
+            build/tlsfuzzer/server-*.log
+          if-no-files-found: error
+
   lint:
     name: style and warnings (nimble lint)
     runs-on: ubuntu-24.04
@@ -217,7 +246,7 @@ jobs:
   ci-ok:
     name: CI result
     if: always()
-    needs: [test, sanitizers, arm64, fuzz, timecop, lint, coverage]
+    needs: [test, sanitizers, arm64, fuzz, timecop, tlsfuzzer, lint, coverage]
     runs-on: ubuntu-24.04
     steps:
       - name: Every job passed

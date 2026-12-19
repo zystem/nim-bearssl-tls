@@ -1,4 +1,4 @@
-version       = "0.3.17"
+version       = "0.3.18"
 author        = "zystem"
 description   = "I/O-free TLS 1.3 and 1.2 client and server on BearSSL (the zystem/BearSSL fork)"
 license       = "MIT"
@@ -63,7 +63,7 @@ task lint, "Style (NEP-1) and warnings: nothing may be reported":
                 "examples/socket.nim", "examples/chronostls.nim", "fuzz/peer_cert.nim",
                 "fuzz/server_records.nim", "fuzz/server_records_seeds.nim",
                 "fuzz/client_records.nim", "fuzz/client_records_seeds.nim",
-                "tests/timecop.nim", "tests/dudect.nim"]
+                "tests/timecop.nim", "tests/dudect.nim", "tests/tlsfuzzer_server.nim"]
   for t in tests: files.add t
   var bad = 0
   for f in files:
