@@ -6,6 +6,16 @@ installed copies of one package by version alone, the first one it finds when tw
 commits with one version would let a program build against either. `tests/tversion.nim` checks
 that the version of the newest section is the one in `bearssl_tls.nimble`.
 
+## 0.3.24 (2026-12-20)
+
+No change of the API, and none of the code of a normal build: `tools/fuzz.py` takes `--cache DIR`.
+
+### Added
+- `tools/fuzz.py --cache DIR` (the fifth flag of the fuzz contract, asked for by the shared Buildbot
+  fuzz project): the packages nimble fetches, the Nim cache and the built targets go into `DIR`, not
+  into `--corpus` and not into `HOME`. The flag is optional; without it nothing changes.
+  Documented in `docs/fuzzing.md`.
+
 ## 0.3.23 (2026-12-20)
 
 No change of the API, and none of the code of a normal build: the documents name the release v0.3.23.

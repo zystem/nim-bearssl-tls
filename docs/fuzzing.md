@@ -63,6 +63,12 @@ junit: 1 programs, 3 cases, 0 with problems
 - `--junit FILE`: a case for each target with the properties `seconds_requested`, `seconds_measured`,
   `execs` and `corpus_files`. The exit code is 0 only if no target failed and each one measured at
   least 90 % of its seconds; a missing or unfinished file fails `check_junit.py` too.
+- `--cache DIR` (optional): a folder that outlives the run but may be wiped at any time (a wiped
+  folder only makes the next run slower). The packages nimble fetches (`NIMBLE_DIR` and the `HOME` of the
+  run are set inside it), the Nim cache and the built targets go there and nowhere else: not into
+  `--corpus` and not into the real `HOME`. Without it the targets are built in `build/fuzz/` and nimble uses
+  its usual folder. The packages are fetched before the fuzzing starts and never during it.
+  Run on 2026-12-20 with an empty `HOME`: `HOME` stayed empty, 76 MiB in the cache (30 s run).
 - `--seconds N` is for all targets together and must be at least 3.
 - The run stops when `vm.mmap_rnd_bits` is above 28 (see "Nim projects: AddressSanitizer" in the
   maintainer's rules: an old AddressSanitizer runtime then crashes at start now and then). If the
