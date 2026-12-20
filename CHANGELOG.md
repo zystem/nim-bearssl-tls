@@ -6,6 +6,18 @@ installed copies of one package by version alone, the first one it finds when tw
 commits with one version would let a program build against either. `tests/tversion.nim` checks
 that the version of the newest section is the one in `bearssl_tls.nimble`.
 
+## 0.3.23 (2026-12-20)
+
+No change of the API, and none of the code of a normal build: the documents name the release v0.3.23.
+
+### Changed
+- `docs/supported-versions.md`, `README.md` and `docs/verifying-releases.md` name v0.3.23 as the
+  latest release, made from this version as `docs/releasing.md` asks, and the first one that is only
+  a signed tag (no files). 0.3.20 to 0.3.22 are listed as not released as files; their changes
+  (the check of v0.3.19, `tools/fuzz.py` as the one entry point, a release as a signed tag) are in
+  0.3.23. The check of the release by a user is not run yet: its row in `verifying-releases.md`
+  says so and is filled after the tag.
+
 ## 0.3.22 (2026-12-20)
 
 No change of the API, and none of the code of a normal build: a release is only a signed tag.
