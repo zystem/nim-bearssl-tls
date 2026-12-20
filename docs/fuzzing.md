@@ -35,29 +35,48 @@ On Linux read `/proc/sys/vm/mmap_rnd_bits` first: above 28 an AddressSanitizer b
 start ([building.md](building.md)).
 
 ```sh
-python3 -I tools/fuzz.py build peer_cert        # or server_records
-python3 -I tools/fuzz.py run peer_cert --seconds 60
-python3 -I tools/check_junit.py build/fuzz/junit peer_cert
+python3 -I tools/fuzz.py --seconds 60 --corpus build/fuzz/corpus --crashes build/fuzz/crashes --junit build/fuzz/junit/fuzz.xml
+python3 -I tools/fuzz.py verify build/fuzz/junit/fuzz.xml --seconds 60
+python3 -I tools/check_junit.py build/fuzz/junit fuzz
 ```
 
-`run` prints one line and `check_junit.py` the verdict from the XML:
+This is the one entry point (the same flags in every fuzzing repository of the maintainer; a runner
+calls it). It runs `nimble install --depsOnly`, builds the three targets, divides the seconds among
+them (20 s each here), and prints one line for each target and the verdict (the numbers are those of
+a 60 s run on 2026-12-20; yours differ, and the first run also prints the build's messages):
 
 ```text
-fuzz peer_cert: ok; 486343 runs in 21 s
-peer_cert: 1 cases, 0 failed, 0 skipped: ok
-junit: 1 programs, 1 cases, 0 with problems
+fuzz client_records: ok; 13834 runs, 21.1 of 20 s, corpus 164 files
+fuzz peer_cert: ok; 438747 runs, 21.2 of 20 s, corpus 182 files
+fuzz server_records: ok; 41419 runs, 21.1 of 20 s, corpus 192 files
+fuzz: ok
+fuzz verify: 3 cases, 0 problems
+fuzz: 3 cases, 0 failed, 0 skipped: ok
+junit: 1 programs, 3 cases, 0 with problems
 ```
 
-(Those are the numbers of a 20 s run on 2026-12-16; yours differ.) New inputs are kept in
-`build/fuzz/corpus/peer_cert/`, a crash in `build/fuzz/crashes/peer_cert/`, the result in
-`build/fuzz/junit/peer_cert.xml`. The exit code is the verdict, and a missing or unfinished result
-file fails too. `python3 -I tools/fuzz.py seeds` writes the seed corpus again from `tests/certs`.
+- `--corpus DIR`: a folder that outlives the run, `DIR/<target>/` for each target. An empty folder is
+  filled from `fuzz/corpus/<target>/` (the seeds). At the end the corpus is merged (libFuzzer
+  `-merge=1`), so only the inputs that add coverage stay.
+- `--crashes DIR`: a crash is written to `DIR/<target>/`. The saved findings of
+  `fuzz/crashes/<target>/` are replayed first.
+- `--junit FILE`: a case for each target with the properties `seconds_requested`, `seconds_measured`,
+  `execs` and `corpus_files`. The exit code is 0 only if no target failed and each one measured at
+  least 90 % of its seconds; a missing or unfinished file fails `check_junit.py` too.
+- `--seconds N` is for all targets together and must be at least 3.
+- The run stops when `vm.mmap_rnd_bits` is above 28 (see "Nim projects: AddressSanitizer" in the
+  maintainer's rules: an old AddressSanitizer runtime then crashes at start now and then). If the
+  file cannot be read, the run says that the check did not run.
+
+The older forms stay: `build <target>`, `run <target> [--seconds N] [--corpus DIR]` (a working copy
+in `build/fuzz/`, one JUnit file for the target), `seeds` (writes the seed corpus again from
+`tests/certs`) and `cfl` (the build step of ClusterFuzzLite).
 
 ## What runs when
 
 | Where | When | How long | Does |
 |---|---|---|---|
-| `ci.yml`, job `fuzz` | every pull request and push to `main`; part of "CI result" | 60 s per target | replays the corpus and the saved findings, fuzzes, checks the JUnit XML |
+| `ci.yml`, job `fuzz` | every pull request and push to `main`; part of "CI result" | 180 s in all (60 s per target) | `tools/fuzz.py --seconds 180 ...`: replays the saved findings, fuzzes, checks the JUnit XML |
 | `cflite_pr.yml` | every pull request that changes more than documents | 300 s | [ClusterFuzzLite](https://google.github.io/clusterfuzzlite/), mode `code-change`, AddressSanitizer; a finding goes to the code-scanning page |
 | `cflite_batch.yml` | Wednesdays 03:41 UTC, and by hand | 3600 s per sanitizer (address, undefined) | ClusterFuzzLite, mode `batch` |
 
