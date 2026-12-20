@@ -62,12 +62,12 @@ Next: the same over real sockets, client and server
 
 | Way | For |
 |---|---|
-| `requires "https://github.com/zystem/nim-bearssl-tls#v0.3.19"` (a tag, or its commit) in your `.nimble` | a program that uses it; verify the release first ([docs/verifying-releases.md](docs/verifying-releases.md)) |
-| `nimble install bearssl_tls` (the name is in the nimble package list since 2026-12-15) | trying it; it installs the latest release (v0.3.19), checked on 2026-12-19 with an empty nimble directory, an empty `HOME` and an empty working folder ([docs/verifying-releases.md](docs/verifying-releases.md)) (nimble reuses clones in `~/.nimble/pkgcache`, which can be older) |
+| `requires "https://github.com/zystem/nim-bearssl-tls#v0.3.23"` (a tag, or its commit) in your `.nimble` | a program that uses it; verify the release first ([docs/verifying-releases.md](docs/verifying-releases.md)) |
+| `nimble install bearssl_tls` (the name is in the nimble package list since 2026-12-15) | trying it; it installs the latest release (v0.3.23; that install was not run yet, the one of v0.3.19 was run on 2026-12-19 with an empty nimble directory, an empty `HOME` and an empty working folder: [docs/verifying-releases.md](docs/verifying-releases.md)) (nimble reuses clones in `~/.nimble/pkgcache`, which can be older) |
 | `nimble install https://github.com/zystem/nim-bearssl-tls` | trying the head of `main` |
 | Without nimble: `--path:` the `src` of a checkout, and `NIM_BEARSSL` (or `--path:`) a checkout of the nim-bearssl fork with its submodule | a build machine with no network ([docs/building.md](docs/building.md)) |
 
-Releases: a release is a tag `vX.Y.Z` signed with the maintainer's SSH key, and nothing else (the library is used from source; v0.3.19 and the releases before it also have files). How to check a tag: [docs/verifying-releases.md](docs/verifying-releases.md). Tags: https://github.com/zystem/nim-bearssl-tls/tags.
+Releases: a release is a tag `vX.Y.Z` signed with the maintainer's SSH key, and nothing else (the library is used from source; v0.3.19 and the releases before it also have files, v0.3.23 is the first without). How to check a tag: [docs/verifying-releases.md](docs/verifying-releases.md). Tags: https://github.com/zystem/nim-bearssl-tls/tags.
 
 ## Words
 
