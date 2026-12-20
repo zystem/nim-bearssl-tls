@@ -9,7 +9,7 @@ one of the two cannot.
 | Member | Role | Access to sensitive resources |
 |---|---|---|
 | `zystem` (the owner of the repository) | maintainer: decides, reviews and merges, makes releases, answers security reports, holds the settings of the repository (branch protection, security settings, Dependabot) and the badge entry | admin of the repository and its settings; write access to the CI (the CI has no long-lived secrets: [docs/security-policies.md](docs/security-policies.md)) |
-| `Juliesergienko` (collaborator, invited 2026-12-08) | second maintainer: reviews and merges pull requests, triages and closes issues, makes releases (a signed tag starts the release workflow) | write access to the repository (the most a collaborator of a personal repository can have); editor of the badge entry |
+| `Juliesergienko` (collaborator, invited 2026-12-08) | second maintainer: reviews and merges pull requests, triages and closes issues, makes releases (a signed tag; the workflow `Tag` checks it) | write access to the repository (the most a collaborator of a personal repository can have); editor of the badge entry |
 | contributors | anyone who sends a pull request or an issue | none |
 
 This is the complete list of members with access to sensitive resources; it is changed in this
@@ -25,10 +25,11 @@ file when a permission is granted or removed.
   the owner, who uses two-factor authentication (GitHub requires it of anyone who contributes
   code), and whom the owner has reviewed before the permission is granted. The owner reviews the
   list of collaborators at each release and removes those who are no longer active.
-- **Releases** are made by the release workflow from a signed tag created by a maintainer
-  ([docs/releasing.md](docs/releasing.md)); no person holds a signing key of the project (the files
-  are signed keyless, bound to the workflow); the tag is signed with the SSH key of the maintainer
-  who makes it, and the keys are listed in [docs/verifying-releases.md](docs/verifying-releases.md).
+- **Releases** are a tag signed with the SSH key of the maintainer who makes it, and nothing else
+  ([docs/releasing.md](docs/releasing.md)); the workflow `tag.yml` checks the tag and publishes
+  nothing. No person holds a signing key of the project; the keys of the maintainers are in
+  [docs/allowed_signers](docs/allowed_signers) and listed in
+  [docs/verifying-releases.md](docs/verifying-releases.md).
 - **Review of changes**: every change to `main` is a pull request that the automatic gates check
   ([docs/security-policies.md](docs/security-policies.md)); branch protection requires them, also
   of the owner. The maintainers review each other's changes by convention. An approval by a person
@@ -45,7 +46,7 @@ week of the loss of either maintainer.
 |---|---|---|
 | create and close issues, label and answer | write access | either |
 | review and merge a pull request | write access; the checks pass (branch protection on `main`) | either |
-| make a release | write access to push a tag; the steps of [docs/releasing.md](docs/releasing.md); the workflow signs with its own identity | either; the tag is signed with the key of whoever makes it |
+| make a release | write access to push a tag; the steps of [docs/releasing.md](docs/releasing.md); the workflow `tag.yml` only checks the tag | either; the tag is signed with the key of whoever makes it |
 | update the dependencies | Dependabot opens pull requests for the actions; the nim-bearssl pin is moved by hand | either |
 | change the settings, branch protection, security settings; give or take access | admin | the owner only (a personal repository has no role between write and owner) |
 | read private vulnerability reports | admin or security manager | the owner only; [SECURITY.md](SECURITY.md) says what happens when the owner is away |

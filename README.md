@@ -67,7 +67,7 @@ Next: the same over real sockets, client and server
 | `nimble install https://github.com/zystem/nim-bearssl-tls` | trying the head of `main` |
 | Without nimble: `--path:` the `src` of a checkout, and `NIM_BEARSSL` (or `--path:`) a checkout of the nim-bearssl fork with its submodule | a build machine with no network ([docs/building.md](docs/building.md)) |
 
-Releases: https://github.com/zystem/nim-bearssl-tls/releases, signed and with an SBOM.
+Releases: a release is a tag `vX.Y.Z` signed with the maintainer's SSH key, and nothing else (the library is used from source; v0.3.19 and the releases before it also have files). How to check a tag: [docs/verifying-releases.md](docs/verifying-releases.md). Tags: https://github.com/zystem/nim-bearssl-tls/tags.
 
 ## Words
 

@@ -69,8 +69,8 @@ submodule (`git submodule update --init`).
 | GitHub Actions of the workflows | — | pinned by commit in `.github/workflows/` | Dependabot opens pull requests weekly |
 
 A dependency is added only when the package cannot do without it, and only under a permissive
-license ([security-policies.md](security-policies.md)). The release's SBOM lists them with the
-commits it was built from ([verifying-releases.md](verifying-releases.md)).
+license ([security-policies.md](security-policies.md)). The table above lists them with the
+commits they are pinned to; releases after v0.3.19 have no SBOM file.
 
 **Two copies of one version.** Nim picks among the installed copies of a package by version alone,
 the first one it finds when two are equal. Every change on `main` of this package therefore comes

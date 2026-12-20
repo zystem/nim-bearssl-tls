@@ -9,7 +9,7 @@ minor; anything older gets none.
 
 | Release | Date | Status |
 |---|---|---|
-| **0.3.19** | 2026-12-19 | supported: the latest release (files, signed tag `v0.3.19`); the API and the code of a normal build are those of 0.3.4; adds, since 0.3.14, dudect (EC P-256 and RSA 2048) and tlsfuzzer (33 scripts against a server made with this package), as tests and documents |
+| **0.3.19** | 2026-12-19 | supported: the latest release (files, signed tag `v0.3.19`; the last one with files: later releases are only a signed tag, [releasing.md](releasing.md)); the API and the code of a normal build are those of 0.3.4; adds, since 0.3.14, dudect (EC P-256 and RSA 2048) and tlsfuzzer (33 scripts against a server made with this package), as tests and documents |
 | 0.3.14 | 2026-12-17 | released as files (signed tag `v0.3.14`); the same API and code; adds the Wycheproof vectors of key shares, the TIMECOP run and the fuzz targets: use 0.3.19 |
 | 0.3.10 | 2026-12-16 | released as files (signed tag `v0.3.10`); the same API and library code; adds the fuzz targets and ClusterFuzzLite: use 0.3.19 |
 | 0.3.4 | 2026-12-14 | released as files (signed tag `v0.3.4`); new API since 0.1.3 (`allowNoClientCert`; `keyExchangeGroup`, `enableMlkem768`, `requireHybridGroup`); the library code is the same in 0.3.19: use 0.3.19 |
