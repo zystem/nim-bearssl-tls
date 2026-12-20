@@ -4,7 +4,9 @@ How-to, for a maintainer ([GOVERNANCE.md](../GOVERNANCE.md)). A release is a sig
 on `main`, and that is all: this is a library that is used from source, so a release has no file (no
 archive, no SBOM, no signature bundle). The workflow [`tag.yml`](../.github/workflows/tag.yml) runs
 the whole CI on the tag and checks that the tag, `bearssl_tls.nimble` and `CHANGELOG.md` agree and
-that the signature of the tag is good for a key of [`docs/allowed_signers`](allowed_signers). No
+that the signature of the tag is good for a key of [`docs/allowed_signers`](allowed_signers); then the shared
+workflow `release-library.yml` of zystem/ci checks the tag again and makes the GitHub release with the
+notes of the changelog and no files (not run on a real tag yet). No
 person holds a key of the project except their own SSH key for the tag. (v0.1.3, v0.3.4, v0.3.10,
 v0.3.14 and v0.3.19 were made with files by an earlier workflow; they stay as they are.)
 
