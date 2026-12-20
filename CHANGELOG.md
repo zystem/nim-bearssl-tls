@@ -6,6 +6,21 @@ installed copies of one package by version alone, the first one it finds when tw
 commits with one version would let a program build against either. `tests/tversion.nim` checks
 that the version of the newest section is the one in `bearssl_tls.nimble`.
 
+## 0.3.26 (2026-12-21)
+
+No change of the API, and none of the code of a normal build: three workflows call the shared ones of
+zystem/ci v0.1.1 (commit cb5dca8, called by hash).
+
+### Changed
+- `scorecard.yml` and `dco.yml` call `zystem/ci` (`scorecard.yml`, `dco.yml`); `tools/check_dco.py` is
+  removed. The required check of the DCO is now named `dco / Signed-off-by`
+  (`docs/security-policies.md`).
+- `tag.yml` adds a job `release` that calls `release-library.yml`: the tag is checked again and a GitHub
+  release with the notes of the changelog and no files is made. Our own `tools/check_tag.py` stays (it
+  also compares the version and the changelog). The tag pattern is `v[0-9]+.[0-9]+.[0-9]+`.
+- The short fuzz run of a pull request (`ci.yml`, job `fuzz`) stays its own: the shared
+  `fuzz-pr-libfuzzer.yml` has no Nim on the runner and no `vm.mmap_rnd_bits=28`.
+
 ## 0.3.25 (2026-12-20)
 
 No change of the API, and none of the code of a normal build: the check of the release v0.3.23 is recorded.

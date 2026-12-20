@@ -1,4 +1,4 @@
-version       = "0.3.25"
+version       = "0.3.26"
 author        = "zystem"
 description   = "I/O-free TLS 1.3 and 1.2 client and server on BearSSL (the zystem/BearSSL fork)"
 license       = "MIT"

@@ -3,10 +3,12 @@ name: Tag
 # A release of this library is only a tag `v*` signed with the SSH key of a maintainer: there is no
 # file to publish. This runs the whole CI on the tag and checks that the tag, the version of
 # bearssl_tls.nimble and the newest section of CHANGELOG.md agree and that the signature of the tag
-# is good for a key of docs/allowed_signers (tools/check_tag.py). It publishes nothing.
+# is good for a key of docs/allowed_signers (tools/check_tag.py). Then the shared workflow
+# release-library.yml of zystem/ci checks the tag again (annotated, SSH-signed, on the default
+# branch) and makes the GitHub release with the notes of the changelog and no files.
 on:
   push:
-    tags: ["v*"]
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
 
 permissions:
   contents: read
@@ -31,3 +33,11 @@ jobs:
         env:
           TAG: ${{ github.ref_name }}
         run: python3 -I tools/check_tag.py "${TAG:?}"
+
+  release:
+    needs: [ci, check]
+    permissions:
+      contents: write          # the release, with no files
+    uses: zystem/ci/.github/workflows/release-library.yml@cb5dca8982178801a4f1a679f706a5150badbf60 # v0.1.1
+    with:
+      allowed-signers: docs/allowed_signers
