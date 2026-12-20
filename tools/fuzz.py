@@ -264,8 +264,20 @@ def write_contract_junit(path: pathlib.Path, results: list[dict]) -> None:
     ET.ElementTree(root).write(path, encoding="utf-8", xml_declaration=True)
 
 
-def contract(seconds: int, corpus: pathlib.Path, crashes: pathlib.Path, junit_file: pathlib.Path) -> int:
+def contract(seconds: int, corpus: pathlib.Path, crashes: pathlib.Path, junit_file: pathlib.Path,
+             cache: pathlib.Path | None = None) -> int:
+    global BUILD
     check_mmap_rnd()
+    if cache is not None:
+        # --cache: the packages nimble fetches (NIMBLE_DIR, which nim reads too; HOME for its clones) and the nimcache and
+        # the executables go here, and nowhere else: not into the corpus, not into HOME. A wiped
+        # folder only makes the next run slower.
+        cache.mkdir(parents=True, exist_ok=True)
+        os.environ["NIMBLE_DIR"] = str(cache / "nimble")
+        # nimble keeps its clones (pkgcache) under HOME even with NIMBLE_DIR set
+        (cache / "home").mkdir(exist_ok=True)
+        os.environ["HOME"] = str(cache / "home")
+        BUILD = cache / "build"
     # the dependencies (nim-bearssl) are fetched here, before the fuzzing starts: the runner has no
     # step of its own for it, and nothing is fetched while the targets run
     if subprocess.run(["nimble", "install", "-y", "--depsOnly"], cwd=ROOT).returncode != 0:
@@ -322,10 +334,12 @@ def main() -> int:
         ap.add_argument("--corpus", type=pathlib.Path, required=True)
         ap.add_argument("--crashes", type=pathlib.Path, required=True)
         ap.add_argument("--junit", type=pathlib.Path, required=True)
+        ap.add_argument("--cache", type=pathlib.Path, help="a folder that outlives the run but may be wiped")
         a = ap.parse_args()
         if a.seconds < 3:
             sys.exit("fuzz: --seconds must be at least 3 (one second for each of three targets)")
-        return contract(a.seconds, a.corpus.resolve(), a.crashes.resolve(), a.junit.resolve())
+        return contract(a.seconds, a.corpus.resolve(), a.crashes.resolve(), a.junit.resolve(),
+                        a.cache.resolve() if a.cache else None)
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("seeds")
