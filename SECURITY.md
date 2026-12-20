@@ -48,4 +48,4 @@ is protected, from whom: [docs/threat-model.md](docs/threat-model.md).
 ## Vulnerabilities in components that do not affect the project
 
 They are published as a VEX document (OpenVEX):
-[vex/bearssl_tls.openvex.json](vex/bearssl_tls.openvex.json), also attached to each release.
+[vex/bearssl_tls.openvex.json](vex/bearssl_tls.openvex.json), in the repository (releases up to v0.3.19 also have a signed copy as a file; later ones are only a tag).

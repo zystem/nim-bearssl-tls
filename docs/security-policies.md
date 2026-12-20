@@ -34,7 +34,7 @@ announces each release ([building.md](building.md), "Dependencies").
 Licenses: dependencies must be under permissive licenses (MIT, Apache-2.0, BSD-2-Clause,
 BSD-3-Clause, ISC, MPL-2.0, 0BSD, Unlicense, CC0-1.0); Dependency Review refuses the rest.
 
-**Before a release**: the CI of the tagged commit is green (the release workflow runs it again),
+**Before a release**: the CI of the tagged commit is green (the workflow `Tag` runs it again),
 and no Critical or High finding with a fix is open.
 
 ## Vulnerabilities that do not affect the project (VEX)
@@ -43,7 +43,7 @@ A finding in a component the release ships (the BearSSL fork, the nim-bearssl fo
 accounted for in [`vex/bearssl_tls.openvex.json`](../vex/bearssl_tls.openvex.json) (OpenVEX):
 `not_affected` with a justification, `affected` with the action to take, `fixed`, or
 `under_investigation`. The document is reviewed with every release and whenever a new finding is
-reported; it is attached to each release with a signature. Today it has no statement: no finding is
+reported; it lives in the repository, and a later release is a tag with no file to attach it to (releases up to v0.3.19 have a signed copy). Today it has no statement: no finding is
 known.
 
 ## Findings of static analysis
@@ -60,8 +60,8 @@ the rest.
 
 - No secret is in the repository. The private keys under `tests/certs/` are test keys made for the
   tests, trusted by nothing outside them ([tests/certs/README.md](../tests/certs/README.md)).
-- The CI holds no long-lived secret: the release signs with the identity of its workflow (keyless)
-  and publishes with the short-lived token of the run. A new secret in the CI needs a reason in the
+- The CI holds no long-lived secret: a release is a tag signed by a maintainer with their own SSH key,
+  and no workflow signs or publishes anything. A new secret in the CI needs a reason in the
   pull request and is limited to the job that needs it.
 - The package itself reads no secret from files or the environment: the program gives it the key
   ([production.md](production.md)).

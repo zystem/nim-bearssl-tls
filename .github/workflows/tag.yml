@@ -1,0 +1,33 @@
+name: Tag
+
+# A release of this library is only a tag `v*` signed with the SSH key of a maintainer: there is no
+# file to publish. This runs the whole CI on the tag and checks that the tag, the version of
+# bearssl_tls.nimble and the newest section of CHANGELOG.md agree and that the signature of the tag
+# is good for a key of docs/allowed_signers (tools/check_tag.py). It publishes nothing.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  check:
+    name: tag, version, changelog and signature agree
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # actions/checkout makes the tag a lightweight ref to the commit: fetch the tag object itself
+      - name: Fetch the tag object
+        env:
+          TAG: ${{ github.ref_name }}
+        run: git fetch --force origin "+refs/tags/${TAG:?}:refs/tags/${TAG:?}"
+      - name: Check the tag
+        env:
+          TAG: ${{ github.ref_name }}
+        run: python3 -I tools/check_tag.py "${TAG:?}"

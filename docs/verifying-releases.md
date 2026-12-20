@@ -1,13 +1,18 @@
 # Verifying a release
 
-How-to: check that the files of a release are what this repository's release workflow built, before
-you use them. A release that fails any check must not be used; report it as in
-[SECURITY.md](../SECURITY.md).
+How-to: check a release before you use it. A release that fails any check must not be used; report
+it as in [SECURITY.md](../SECURITY.md).
 
-Every release (a tag `v*`) is built by [`.github/workflows/release.yml`](../.github/workflows/release.yml)
-on a GitHub-hosted runner, after the whole CI passed again on the tag; never by hand.
+Since v0.3.20 a release is **only a tag** `vX.Y.Z`, signed with the SSH key of the maintainer who
+made it: this is a library that is used from source, and there is no file to sign. Check the tag
+([The tag](#the-tag) below). The workflow [`tag.yml`](../.github/workflows/tag.yml) runs the whole
+CI on the tag and checks the signature; it publishes nothing.
 
-## The files of release vX.Y.Z
+The releases up to and including v0.3.19 (v0.1.3, v0.3.4, v0.3.10, v0.3.14, v0.3.19) were made with
+files by an earlier workflow, `release.yml`, now removed; they stay as they are. The next three
+sections are how to check those files.
+
+## The files of release vX.Y.Z (up to v0.3.19)
 
 | File | What it is | Checked with |
 |---|---|---|
@@ -63,9 +68,14 @@ The key is also published on https://github.com/zystem.keys. A maintainer adds t
 when they first make a release ([releasing.md](releasing.md)). To check a tag:
 
 ```bash
-echo "10708003+zystem@users.noreply.github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHPp5WWSw0xFjlzPEtln90NY8dc7MUvkun/14yTINPM/" > allowed_signers
-git -c gpg.ssh.allowedSignersFile=allowed_signers tag -v vX.Y.Z
+git clone https://github.com/zystem/nim-bearssl-tls && cd nim-bearssl-tls
+git -c gpg.ssh.allowedSignersFile=docs/allowed_signers tag -v vX.Y.Z
 ```
+
+(`docs/allowed_signers` is the key of the table above in the form git reads; it is only as
+trustworthy as the repository, so compare the fingerprint with the one on the maintainer's GitHub
+profile and with https://github.com/zystem.keys. `python3 -I tools/check_tag.py vX.Y.Z` runs the
+same check and also compares the tag with the version and the changelog.)
 
 It prints `Good "git" signature for 10708003+zystem@users.noreply.github.com with ED25519 key SHA256:lW4afK66UsIcTD4xXiwz2vutEsLvEYqYk+pTx+MuPHo`.
 Without `gpg.ssh.allowedSignersFile`, `git tag -v` prints nothing about the signature: that does

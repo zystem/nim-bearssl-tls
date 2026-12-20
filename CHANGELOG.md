@@ -6,6 +6,24 @@ installed copies of one package by version alone, the first one it finds when tw
 commits with one version would let a program build against either. `tests/tversion.nim` checks
 that the version of the newest section is the one in `bearssl_tls.nimble`.
 
+## 0.3.22 (2026-12-20)
+
+No change of the API, and none of the code of a normal build: a release is only a signed tag.
+
+### Changed
+- From the next release on, a release is a tag `vX.Y.Z` signed with the maintainer's SSH key and
+  nothing else: no source archive, no `.sha256`, no SBOM, no VEX copy, no signature bundle and no
+  provenance (this is a library used from source). `.github/workflows/release.yml` and
+  `tools/release_files.py` are removed; `.github/workflows/tag.yml` runs the CI on the tag and
+  `tools/check_tag.py` checks the tag, `bearssl_tls.nimble`, `CHANGELOG.md` and the signature
+  against the new `docs/allowed_signers`. v0.3.19 and the releases before it keep their files.
+  `docs/releasing.md`, `docs/verifying-releases.md`, `docs/supported-versions.md`, `README.md`,
+  `SECURITY.md`, `GOVERNANCE.md`, `docs/security-policies.md` and `docs/building.md` say so.
+  Scorecard's `Signed-Releases` and `Packaging` become "not applicable" (-1): accepted.
+- Not run: `tag.yml` on a real tag (its first run is the next release); `tools/check_tag.py` was
+  run on v0.3.19 on 2026-12-20 (the signature is good; the version check fails there, as it should,
+  since `main` is further on).
+
 ## 0.3.21 (2026-12-20)
 
 No change of the API, and none of the code of a normal build: one entry point for fuzzing.
