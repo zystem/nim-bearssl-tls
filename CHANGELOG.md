@@ -6,6 +6,15 @@ installed copies of one package by version alone, the first one it finds when tw
 commits with one version would let a program build against either. `tests/tversion.nim` checks
 that the version of the newest section is the one in `bearssl_tls.nimble`.
 
+## 0.3.25 (2026-12-20)
+
+No change of the API, and none of the code of a normal build: the check of the release v0.3.23 is recorded.
+
+### Changed
+- `docs/verifying-releases.md` and `README.md` record the check of the tag `v0.3.23` as run on
+  2026-12-20 (the workflow `Tag`, `git tag -v`, `nimble install` with empty folders, a program built
+  against the install). It was made by the maintainer who made the release.
+
 ## 0.3.24 (2026-12-20)
 
 No change of the API, and none of the code of a normal build: `tools/fuzz.py` takes `--cache DIR`.
