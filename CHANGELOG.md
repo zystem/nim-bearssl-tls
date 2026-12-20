@@ -6,6 +6,21 @@ installed copies of one package by version alone, the first one it finds when tw
 commits with one version would let a program build against either. `tests/tversion.nim` checks
 that the version of the newest section is the one in `bearssl_tls.nimble`.
 
+## 0.3.21 (2026-12-20)
+
+No change of the API, and none of the code of a normal build: one entry point for fuzzing.
+
+### Changed
+- `tools/fuzz.py --seconds N --corpus DIR --crashes DIR --junit FILE` builds the three targets, divides
+  the seconds among them, keeps the corpus in `DIR/<target>/` (seeded from `fuzz/corpus/` when empty,
+  merged at the end) and writes one JUnit file with the properties `seconds_requested`,
+  `seconds_measured`, `execs` and `corpus_files`; it exits 0 only if nothing failed and each target
+  measured 90 % of its seconds, and it stops when `vm.mmap_rnd_bits` is above 28. `tools/fuzz.py
+  verify FILE` reads that file with an XML parser. The job `fuzz` of `ci.yml` uses it (180 s in all).
+  The older forms (`build`, `run`, `seeds`, `cfl`) stay ([docs/fuzzing.md](docs/fuzzing.md)).
+- Run on 2026-12-20 (60 s): all three targets ok. The long run on Buildbot is not run yet; the
+  weekly schedule of `cflite_batch.yml` stays until it has passed there.
+
 ## 0.3.20 (2026-12-19)
 
 No change of the API, and none of the code of a normal build: the check of v0.3.19 is recorded.
