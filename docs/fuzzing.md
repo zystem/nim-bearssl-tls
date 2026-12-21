@@ -84,7 +84,7 @@ in `build/fuzz/`, one JUnit file for the target), `seeds` (writes the seed corpu
 |---|---|---|---|
 | `ci.yml`, job `fuzz` | every pull request and push to `main`; part of "CI result" | 180 s in all (60 s per target) | `tools/fuzz.py --seconds 180 ...`: replays the saved findings, fuzzes, checks the JUnit XML |
 | `cflite_pr.yml` | every pull request that changes more than documents | 300 s | [ClusterFuzzLite](https://google.github.io/clusterfuzzlite/), mode `code-change`, AddressSanitizer; a finding goes to the code-scanning page |
-| `cflite_batch.yml` | Wednesdays 03:41 UTC, and by hand | 3600 s per sanitizer (address, undefined) | ClusterFuzzLite, mode `batch` |
+| `cflite_batch.yml` | by hand only (the weekly run is on Buildbot through `tools/fuzz.py`) | 3600 s per sanitizer (address, undefined) | ClusterFuzzLite, mode `batch` |
 
 Everything runs on GitHub Actions, none of it on a laptop. The corpus and the crashes of the job
 `fuzz` are kept as the artifact `fuzz-targets`. The corpus of ClusterFuzzLite is not kept between
