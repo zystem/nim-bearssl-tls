@@ -6,6 +6,17 @@ installed copies of one package by version alone, the first one it finds when tw
 commits with one version would let a program build against either. `tests/tversion.nim` checks
 that the version of the newest section is the one in `bearssl_tls.nimble`.
 
+## 0.3.27 (2026-12-21)
+
+No change of the API, and none of the code of a normal build: Renovate replaces Dependabot.
+
+### Changed
+- `renovate.json` replaces `.github/dependabot.yml` (Dependabot cannot read nimble): the GitHub
+  Actions (including the `zystem/ci` hash) in one group, the base images, and two custom managers for
+  the commit pins of the nimble files (nim-chronos by its version comment; the nim-bearssl fork,
+  only after the maintainer approves it on the dashboard). `tools/ci/chronos-deps/chronos_deps.nimble`
+  gets the `# v4.6.0` comment the manager reads. The documents say Renovate.
+
 ## 0.3.26 (2026-12-21)
 
 No change of the API, and none of the code of a normal build: three workflows call the shared ones of

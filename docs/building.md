@@ -66,7 +66,7 @@ submodule (`git submodule update --init`).
 | nim-bearssl, fork [zystem/nim-bearssl](https://github.com/zystem/nim-bearssl) | the only Nim dependency: it compiles BearSSL into the program | nimble, from the commit in `bearssl_tls.nimble` (`requires "https://github.com/zystem/nim-bearssl#<commit>"`) | the pin is moved by hand, in a pull request, to a commit that carries a BearSSL release; the fork's version rises with each BearSSL move (0.3.1.4 = BearSSL v0.6.1-tls13.4), so two pins never share a version |
 | BearSSL, fork [zystem/BearSSL](https://github.com/zystem/BearSSL) | upstream BearSSL has no TLS 1.3 | a git submodule of nim-bearssl (`bearssl/csources`) | its releases are signed and attested; their notes say what changed and which releases are supported |
 | Nim standard library | — | with Nim | the Nim versions of CI |
-| GitHub Actions of the workflows | — | pinned by commit in `.github/workflows/` | Dependabot opens pull requests weekly |
+| GitHub Actions of the workflows | — | pinned by commit in `.github/workflows/` | Renovate opens pull requests (`renovate.json`, Mondays before 6 am) |
 
 A dependency is added only when the package cannot do without it, and only under a permissive
 license ([security-policies.md](security-policies.md)). The table above lists them with the
