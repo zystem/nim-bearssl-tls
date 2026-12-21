@@ -8,7 +8,7 @@ one of the two cannot.
 
 | Member | Role | Access to sensitive resources |
 |---|---|---|
-| `zystem` (the owner of the repository) | maintainer: decides, reviews and merges, makes releases, answers security reports, holds the settings of the repository (branch protection, security settings, Dependabot) and the badge entry | admin of the repository and its settings; write access to the CI (the CI has no long-lived secrets: [docs/security-policies.md](docs/security-policies.md)) |
+| `zystem` (the owner of the repository) | maintainer: decides, reviews and merges, makes releases, answers security reports, holds the settings of the repository (branch protection, security settings, Renovate) and the badge entry | admin of the repository and its settings; write access to the CI (the CI has no long-lived secrets: [docs/security-policies.md](docs/security-policies.md)) |
 | `Juliesergienko` (collaborator, invited 2026-12-08) | second maintainer: reviews and merges pull requests, triages and closes issues, makes releases (a signed tag; the workflow `Tag` checks it) | write access to the repository (the most a collaborator of a personal repository can have); editor of the badge entry |
 | contributors | anyone who sends a pull request or an issue | none |
 
@@ -47,7 +47,7 @@ week of the loss of either maintainer.
 | create and close issues, label and answer | write access | either |
 | review and merge a pull request | write access; the checks pass (branch protection on `main`) | either |
 | make a release | write access to push a tag; the steps of [docs/releasing.md](docs/releasing.md); the workflow `tag.yml` only checks the tag | either; the tag is signed with the key of whoever makes it |
-| update the dependencies | Dependabot opens pull requests for the actions; the nim-bearssl pin is moved by hand | either |
+| update the dependencies | Renovate opens pull requests for the actions and the pins of the nimble files; the nim-bearssl pin waits for the maintainer's approval on the dashboard | either |
 | change the settings, branch protection, security settings; give or take access | admin | the owner only (a personal repository has no role between write and owner) |
 | read private vulnerability reports | admin or security manager | the owner only; [SECURITY.md](SECURITY.md) says what happens when the owner is away |
 

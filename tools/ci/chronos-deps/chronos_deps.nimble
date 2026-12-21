@@ -9,4 +9,4 @@ license     = "MIT"
 
 requires "nim >= 2.2.12",
          "https://github.com/zystem/nim-bearssl#ce8ff94f2482322ea9ca684f1d456af994ea67bb",
-         "https://github.com/status-im/nim-chronos#4df99a511ad12ee90fe758004c22d9e6fac83e60"
+         "https://github.com/status-im/nim-chronos#4df99a511ad12ee90fe758004c22d9e6fac83e60"   # v4.6.0

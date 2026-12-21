@@ -21,7 +21,8 @@ Scorecard (`scorecard.yml`) runs weekly and on every push to `main`.
 
 The dependencies are the nim-bearssl fork (pinned by commit in `bearssl_tls.nimble`), which carries
 the BearSSL fork (pinned by its `bearssl/csources.versions`), and the GitHub Actions of the
-workflows (pinned by commit, moved by Dependabot). nimble is not a Dependabot ecosystem: the
+workflows (pinned by commit, moved by Renovate, `renovate.json`; its custom managers read the commit pins of the nimble files, and
+the nim-bearssl pin is proposed only after the maintainer approves it on the dashboard). The
 maintainers follow the BearSSL fork's releases and security advisories, and its session of work
 announces each release ([building.md](building.md), "Dependencies").
 
