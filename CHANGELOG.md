@@ -6,6 +6,15 @@ installed copies of one package by version alone, the first one it finds when tw
 commits with one version would let a program build against either. `tests/tversion.nim` checks
 that the version of the newest section is the one in `bearssl_tls.nimble`.
 
+## 0.3.28 (2026-12-21)
+
+No change of the API or of the code: the long fuzz run has one place.
+
+### Changed
+- `cflite_batch.yml` has no `schedule:` any more, only `workflow_dispatch`. The regular long run is
+  on Buildbot through `tools/fuzz.py`; its first run passed on 2026-12-21 (3 targets of 1200 s each,
+  measured 1201 s, no crash). `docs/fuzzing.md` says so.
+
 ## 0.3.27 (2026-12-21)
 
 No change of the API, and none of the code of a normal build: Renovate replaces Dependabot.

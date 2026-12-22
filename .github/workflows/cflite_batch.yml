@@ -1,10 +1,9 @@
 name: ClusterFuzzLite, long run
 
-# The long run: once a week, an hour per sanitizer of fuzzing of every target of fuzz/. It runs on
-# GitHub Actions, never on a laptop. Crashes are kept as artifacts of the run.
+# The long run by hand: an hour per sanitizer of fuzzing of every target of fuzz/. The regular long
+# run is on Buildbot through tools/fuzz.py (docs/fuzzing.md), so there is no schedule here. It runs
+# on GitHub Actions, never on a laptop. Crashes are kept as artifacts of the run.
 on:
-  schedule:
-    - cron: "41 3 * * 3"
   workflow_dispatch:
 
 permissions: read-all
