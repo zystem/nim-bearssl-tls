@@ -6,6 +6,16 @@ installed copies of one package by version alone, the first one it finds when tw
 commits with one version would let a program build against either. `tests/tversion.nim` checks
 that the version of the newest section is the one in `bearssl_tls.nimble`.
 
+## 0.3.29 (2026-12-23)
+
+No change of the API or of the code: the shared workflows move to zystem/ci v0.1.2.
+
+### Changed
+- `dco.yml`, `scorecard.yml` and `tag.yml` call `zystem/ci` v0.1.2 (`39804df`, a signed tag) instead of
+  v0.1.1. The check names do not change. The artifact of the Scorecard run is now
+  `scorecard-results` (SARIF and JSON). v0.1.2 also fixes the cache key of the fuzz workflows and runs
+  `vm.mmap_rnd_bits=28` before an ASan build; this repository does not use them yet.
+
 ## 0.3.28 (2026-12-21)
 
 No change of the API or of the code: the long fuzz run has one place.
