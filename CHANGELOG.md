@@ -17,6 +17,17 @@ No change of the API or of the code of the package: the dudect test signs with c
   `tools/make_dudect_certs.py`), all of one length in a group, and the test stops if they differ. The
   threshold and the time are unchanged.
 
+## 0.3.30 (2026-12-24)
+
+No change of the API or of the code: `renovate.json` uses the shared Nim preset.
+
+### Changed
+- `renovate.json` extends `github>zystem/renovatebot:nim` (the Nim version of the workflows, the
+  runner label kept, nimble pins by tag) and sets the timezone UTC and at most 5 open pull requests, as
+  the other Nim repositories do. The two own managers stay, because the preset does not read a commit
+  pin with a version comment (nim-chronos) and leaves the nim-bearssl fork out on purpose; the
+  `actions` group and the dashboard approval of the fork pin stay too.
+
 ## 0.3.29 (2026-12-23)
 
 No change of the API or of the code: the shared workflows move to zystem/ci v0.1.2.

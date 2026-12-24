@@ -1,12 +1,21 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:best-practices"],
-  "schedule": ["before 6am on monday"],
+  "extends": [
+    "config:best-practices",
+    "github>zystem/renovatebot:nim"
+  ],
+  "timezone": "UTC",
+  "schedule": [
+    "before 6am on monday"
+  ],
+  "prConcurrentLimit": 5,
   "customManagers": [
     {
-      "description": "A dependency of a nimble file pinned by commit with its version in a comment (Renovate has no manager for nimble)",
+      "description": "A dependency of a nimble file pinned by commit with its version in a comment (Renovate has no manager for nimble) (the preset reads tags, `#v1.2.3`, and not a commit with a comment)",
       "customType": "regex",
-      "managerFilePatterns": ["/(^|/)[^/]+\\.nimble$/"],
+      "managerFilePatterns": [
+        "/(^|/)[^/]+\\.nimble$/"
+      ],
       "matchStrings": [
         "\"https://github\\.com/(?<depName>[^/\"#]+/[^/\"#]+)#(?<currentDigest>[0-9a-f]{40})\"[^\\n]*#\\s*(?<currentValue>v[0-9][^\\s]*)"
       ],
@@ -15,7 +24,9 @@
     {
       "description": "The nim-bearssl fork pinned by commit, with no version in the file",
       "customType": "regex",
-      "managerFilePatterns": ["/(^|/)[^/]+\\.nimble$/"],
+      "managerFilePatterns": [
+        "/(^|/)[^/]+\\.nimble$/"
+      ],
       "matchStrings": [
         "\"https://github\\.com/(?<depName>zystem/nim-bearssl)#(?<currentDigest>[0-9a-f]{40})\""
       ],
@@ -27,12 +38,16 @@
   "packageRules": [
     {
       "description": "The GitHub Actions (and the zystem/ci hash) in one pull request, as Dependabot did",
-      "matchManagers": ["github-actions"],
+      "matchManagers": [
+        "github-actions"
+      ],
       "groupName": "actions"
     },
     {
       "description": "The nim-bearssl pin follows a release of the BearSSL fork: a pull request only after the maintainer approves it on the dashboard",
-      "matchDepNames": ["zystem/nim-bearssl"],
+      "matchDepNames": [
+        "zystem/nim-bearssl"
+      ],
       "dependencyDashboardApproval": true
     }
   ]
