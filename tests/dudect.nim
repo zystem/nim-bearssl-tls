@@ -36,6 +36,13 @@ proc gtls_dudect_sign_ns(): clonglong {.importc, cdecl.}
 const certs = currentSourcePath.parentDir / "certs"
 proc pem(name: string): string = readFile(certs / name)
 
+proc dudectCert(key: string): string =
+  ## The certificate this test signs with for a key (`tools/make_dudect_certs.py`): self-signed, and
+  ## of one length for every key of a group. The time of the signing call depends on the length of
+  ## the certificate (measured 2026-12-24: one key, certificates of 554 and 899 bytes, |t| 18.9; two
+  ## keys, certificates of one length, |t| 1.5), so the two classes must not differ in it.
+  pem("dudect/" & splitFile(key).name & ".pem")
+
 # ----------------------------------------------------------------------------- statistics
 
 type Welch = object
@@ -134,12 +141,15 @@ proc signScenario(name: string; version: TlsVersion; same: string; others: array
   ## extension), in four configurations of its own; class 1: four different keys of the same kind and
   ## size, one configuration each. Each class picks one of its four at random, so both classes touch
   ## four objects in memory in the same way and what differs is the key itself.
+  for o in others:
+    doAssert dudectCert(o).len == dudectCert(same).len,
+      "the certificates of the two classes must be of one length: " & o & " and " & same
   var sameCfg, differ: seq[TlsConfig]
   for i in 0 ..< 4:
-    let a = tlsServerConfig(pem(same & ".pem"), pem(same & ".key"))
+    let a = tlsServerConfig(dudectCert(same), pem(same & ".key"))
     a.setVersions(version, version)
     sameCfg.add a
-    let b = tlsServerConfig(pem(others[i] & ".pem"), pem(others[i] & ".key"))
+    let b = tlsServerConfig(dudectCert(others[i]), pem(others[i] & ".key"))
     b.setVersions(version, version)
     differ.add b
   let cc = tlsClientConfig(pem"ca.pem")

@@ -13,7 +13,7 @@ time does, which also catches what the compiler or the CPU did to the code.
 
 The secret is the private key of a server: EC P-256 or RSA 2048. Class 0: one key (`alice`, or
 `rsaserver`), in four configurations of it. Class 1: four other keys of the same kind and size, one
-configuration each (`tests/certs/rsa2048/` holds four RSA keys made for this). Each measurement makes a
+configuration each (`tests/certs/rsa2048/` holds four RSA keys made for this). Each key signs with a self-signed certificate of `tests/certs/dudect/`, all of one length in a group. Each measurement makes a
 server session, replays one fixed ClientHello, and reads the time of the call of the signing
 function that `gtls.c` makes in the handshake (`gtls.c` built with `-DGTLS_DUDECT` takes the time
 around that call; a normal build has no trace of it). TLS 1.3 and TLS 1.2 for each kind of key make four scenarios.
@@ -24,7 +24,13 @@ anything:
 - Timing the whole flight of the server (from the ClientHello to the records sent back) gave
   |t| of 80 (TLS 1.3) and 20 (TLS 1.2) after ten minutes. The certificates of the five test keys
   have different lengths (619 to 851 bytes), and the hashing and the encryption of the flight
-  depend on it. Timing the signing call alone removed it.
+  depend on it. Timing the signing call alone removed most of it, not all: the first long run on
+  GitHub (2026-12-20, one hour each) gave |t| 62 (TLS 1.3) and 12 (TLS 1.2) for P-256 and passed RSA.
+  It was the certificate again, not the key: on 2026-12-24 one key with a certificate of 554 bytes
+  against the same key with one of 899 bytes gave |t| 18.9 (300 s), and two keys with certificates of one
+  length gave |t| 1.5 and 0.7. So both classes now sign with certificates of one length
+  (`tests/certs/dudect/`, made by `tools/make_dudect_certs.py`), and the test stops when they differ. Why the
+  length of the certificate reaches the time of the signing call was not looked for.
 - Both classes must read and write the same places in memory, by the same instructions. A
   "constant-time" compare whose two classes were in two different arrays gave |t| of 75 with 40
   million measurements; made in one place by an index, 1.75 with 63 million.
@@ -85,5 +91,9 @@ Run on 2026-12-17, laptop, Linux x86-64, Nim 2.4.0, `-d:release`, gcc: the self-
 |t| of TLS 1.3 grew with the number of measurements (2.1 at 375 000, 3.4 at 745 000, 4.4 at 1.03 million),
 so this short run does not say the time is independent of the key, and does not say it is not.
 
-Not run: the long run on GitHub Actions (hours); another CPU; P-384, P-521, RSA 3072 and 4096. The long run is the
+Run on 2026-12-24, laptop (a run under half an hour), after the change to certificates of one length: the
+self-tests (leaky compare |t| 16 957; constant-time compare 1.79) and the four signing scenarios for 300 s each: |t| 1.55 and 1.89
+(P-256, TLS 1.3 and 1.2), 1.55 and 0.85 (RSA 2048). Before it, the same kind of run with certificates of two lengths gave |t| 18.
+
+Not run: the long run on GitHub Actions (hours) with the new certificates; another CPU; P-384, P-521, RSA 3072 and 4096. The long run is the
 result that counts.

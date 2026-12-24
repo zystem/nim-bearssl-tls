@@ -6,6 +6,17 @@ installed copies of one package by version alone, the first one it finds when tw
 commits with one version would let a program build against either. `tests/tversion.nim` checks
 that the version of the newest section is the one in `bearssl_tls.nimble`.
 
+## 0.3.31 (2026-12-24)
+
+No change of the API or of the code of the package: the dudect test signs with certificates of one length.
+
+### Fixed
+- `tests/dudect.nim`: the first long run (GitHub, 2026-12-20) reported a leak of EC P-256 signing
+  (|t| 62 and 12). It was the length of the certificate, not the key: the five keys had certificates of 619
+  to 851 bytes. Each key now signs with a self-signed certificate of `tests/certs/dudect/` (made by
+  `tools/make_dudect_certs.py`), all of one length in a group, and the test stops if they differ. The
+  threshold and the time are unchanged.
+
 ## 0.3.29 (2026-12-23)
 
 No change of the API or of the code: the shared workflows move to zystem/ci v0.1.2.
