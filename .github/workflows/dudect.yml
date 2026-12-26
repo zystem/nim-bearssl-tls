@@ -27,10 +27,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: jiro4989/setup-nim-action@08957181dc5baf5f8446497598f798020a03e66a # v2.5.1
-        with:
-          nim-version: "2.4.0"
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Nim 2.4.0 (from the owner's mirror image, not nim-lang.org)
+        run: python3 -I tools/install_nim.py
       - run: nimble install -y --depsOnly
       - run: nim c -d:release --hints:off -o:build/dudect/dudect tests/dudect.nim
       - name: Run

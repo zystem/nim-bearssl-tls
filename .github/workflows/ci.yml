@@ -25,7 +25,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: jiro4989/setup-nim-action@08957181dc5baf5f8446497598f798020a03e66a # v2.5.1
+      - name: Nim 2.4.0 (from the owner's mirror image, not nim-lang.org)
+        if: matrix.nim == '2.4.0'
+        run: python3 -I tools/install_nim.py
+      # the mirror has 2.4.0 only: the oldest Nim still comes from nim-lang.org
+      - name: Nim ${{ matrix.nim }} (nim-lang.org)
+        if: matrix.nim != '2.4.0'
+        uses: jiro4989/setup-nim-action@08957181dc5baf5f8446497598f798020a03e66a # v2.5.1
         with:
           nim-version: ${{ matrix.nim }}
           repo-token: ${{ secrets.GITHUB_TOKEN }}
@@ -56,10 +62,8 @@ jobs:
       # then (AddressSanitizer:DEADLYSIGNAL without end). 28 is the value ASan works with.
       - name: ASan-compatible mmap_rnd_bits
         run: sudo sysctl -w vm.mmap_rnd_bits=28
-      - uses: jiro4989/setup-nim-action@08957181dc5baf5f8446497598f798020a03e66a # v2.5.1
-        with:
-          nim-version: "2.4.0"
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Nim 2.4.0 (from the owner's mirror image, not nim-lang.org)
+        run: python3 -I tools/install_nim.py
       - run: nimble install -y --depsOnly
       - run: nimble -y asan
       - name: Keep the JUnit XML
@@ -117,10 +121,8 @@ jobs:
           persist-credentials: false
       - name: ASan-compatible mmap_rnd_bits
         run: sudo sysctl -w vm.mmap_rnd_bits=28
-      - uses: jiro4989/setup-nim-action@08957181dc5baf5f8446497598f798020a03e66a # v2.5.1
-        with:
-          nim-version: "2.4.0"
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Nim 2.4.0 (from the owner's mirror image, not nim-lang.org)
+        run: python3 -I tools/install_nim.py
       - run: nimble install -y --depsOnly
       - name: Fuzz every target (the one entry point of tools/fuzz.py)
         run: python3 -I tools/fuzz.py --seconds 180 --corpus build/fuzz/corpus --crashes build/fuzz/crashes --junit build/fuzz/junit/fuzz.xml
@@ -153,10 +155,8 @@ jobs:
         run: sudo apt-get update
       - name: Valgrind
         run: sudo apt-get install -y valgrind
-      - uses: jiro4989/setup-nim-action@08957181dc5baf5f8446497598f798020a03e66a # v2.5.1
-        with:
-          nim-version: "2.4.0"
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Nim 2.4.0 (from the owner's mirror image, not nim-lang.org)
+        run: python3 -I tools/install_nim.py
       - run: nimble install -y --depsOnly
       - run: python3 -I tools/timecop.py
       - name: The verdict from the JUnit XML
@@ -180,10 +180,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: jiro4989/setup-nim-action@08957181dc5baf5f8446497598f798020a03e66a # v2.5.1
-        with:
-          nim-version: "2.4.0"
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Nim 2.4.0 (from the owner's mirror image, not nim-lang.org)
+        run: python3 -I tools/install_nim.py
       - run: nimble install -y --depsOnly
       - run: python3 -I tools/tlsfuzzer.py gate --key rsa
       - name: The verdict from the JUnit XML
@@ -205,10 +203,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: jiro4989/setup-nim-action@08957181dc5baf5f8446497598f798020a03e66a # v2.5.1
-        with:
-          nim-version: "2.4.0"
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Nim 2.4.0 (from the owner's mirror image, not nim-lang.org)
+        run: python3 -I tools/install_nim.py
       - run: nimble install -y --depsOnly
       - run: nimble -y lint
 
@@ -220,10 +216,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: jiro4989/setup-nim-action@08957181dc5baf5f8446497598f798020a03e66a # v2.5.1
-        with:
-          nim-version: "2.4.0"
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Nim 2.4.0 (from the owner's mirror image, not nim-lang.org)
+        run: python3 -I tools/install_nim.py
       - run: nimble install -y --depsOnly
       - run: nimble -y coverage
       - name: Coverage in the summary
