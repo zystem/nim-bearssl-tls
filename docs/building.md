@@ -23,6 +23,11 @@ downloads it, checks its SHA-256 and puts it on the PATH. The sanitizers there r
 stack-use-after-return after some thousand calls (measured 2026-12-03), so a gcc run would pass
 without checking.
 
+**Static analysis.** `python3 -I tools/run_nim_analyzer.py` runs nim-analyzer (docker, image pinned
+by digest, its own Nim 2.4.2) on `src/bearssl_tls.nim` after `nimble install -d -y`; it writes
+`build/analyzer/nim-analyzer.sarif` and `build/junit/analyzer/nim-analyzer.xml`. Exit 0 means no
+finding at or above `warning`. CI runs it as `.github/workflows/analyzer.yml`.
+
 ## Steps
 
 ```sh
