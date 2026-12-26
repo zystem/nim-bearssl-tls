@@ -6,6 +6,17 @@ installed copies of one package by version alone, the first one it finds when tw
 commits with one version would let a program build against either. `tests/tversion.nim` checks
 that the version of the newest section is the one in `bearssl_tls.nimble`.
 
+## 0.3.33 (2026-12-26)
+
+No change of the API or of the code of the package: nim-analyzer runs in CI.
+
+### Added
+- `.github/workflows/analyzer.yml` and `tools/run_nim_analyzer.py`: nim-analyzer 0.2.0 (image
+  `ghcr.io/zystem/nim-analyzer`, pinned by digest) on `src/bearssl_tls.nim`, on every pull request
+  and on `main`. SARIF goes to code scanning, the JUnit XML is checked by `tools/check_junit.py`
+  and kept. First run (2026-12-26, local): 0 findings, 14 cases. The tests and examples are not
+  analysed.
+
 ## 0.3.32 (2026-12-25)
 
 No change of the API or of the code of the package: CI takes Nim 2.4.0 from the owner's mirror image.
