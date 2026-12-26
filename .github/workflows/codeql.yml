@@ -24,10 +24,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: jiro4989/setup-nim-action@08957181dc5baf5f8446497598f798020a03e66a # v2.5.1
-        with:
-          nim-version: "2.4.0"
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Nim 2.4.0 (from the owner's mirror image, not nim-lang.org)
+        run: python3 -I tools/install_nim.py
       # the BearSSL headers come with the pinned nim-bearssl, before the traced build
       - run: nimble install -y --depsOnly
       - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5

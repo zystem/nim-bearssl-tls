@@ -6,6 +6,11 @@ dependencies are and how they are chosen is at the end.
 ## What you need
 
 - Nim 2.2.12 or later with nimble (CI: 2.2.12 and 2.4.0).
+
+**Where CI gets Nim.** Nim 2.4.0 comes from the owner's mirror image `ghcr.io/zystem/nim-upstream`
+(pinned by digest), which `tools/install_nim.py` copies out with docker: nim-lang.org is not asked,
+so an outage of that site cannot stop a run (it did stop the first one of dudect, 2026-12-25). Nim
+2.2.12, the oldest one of the matrix, is not in the mirror and still comes from nim-lang.org.
 - A C compiler (CI: gcc 13 on Ubuntu 24.04). `CC`, `CFLAGS` and `LDFLAGS` are honoured: Nim reads
   them with `--cc:env`, and `tools/build_gtls.py` reads `CC` and `CFLAGS`.
 - For `nimble coverage`: Python 3 and `gcov` of the same gcc. For `nimble asan`: gcc or clang with

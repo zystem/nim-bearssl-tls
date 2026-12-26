@@ -6,6 +6,17 @@ installed copies of one package by version alone, the first one it finds when tw
 commits with one version would let a program build against either. `tests/tversion.nim` checks
 that the version of the newest section is the one in `bearssl_tls.nimble`.
 
+## 0.3.32 (2026-12-25)
+
+No change of the API or of the code of the package: CI takes Nim 2.4.0 from the owner's mirror image.
+
+### Changed
+- `tools/install_nim.py` (new) copies Nim 2.4.0 out of `ghcr.io/zystem/nim-upstream`, pinned by
+  digest, and puts it on the PATH. `ci.yml` (all jobs except Nim 2.2.12 of the test matrix, which
+  is not in the mirror), `dudect.yml` and `codeql.yml` use it instead of `setup-nim-action`.
+  Reason: on 2026-12-25 `nim-lang.org` answered HTTP 522 and the dudect run (51804282961) failed
+  in 34 seconds, before it measured anything.
+
 ## 0.3.31 (2026-12-24)
 
 No change of the API or of the code of the package: the dudect test signs with certificates of one length.
