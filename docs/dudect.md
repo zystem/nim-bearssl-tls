@@ -95,5 +95,12 @@ Run on 2026-12-24, laptop (a run under half an hour), after the change to certif
 self-tests (leaky compare |t| 16 957; constant-time compare 1.79) and the four signing scenarios for 300 s each: |t| 1.55 and 1.89
 (P-256, TLS 1.3 and 1.2), 1.55 and 0.85 (RSA 2048). Before it, the same kind of run with certificates of two lengths gave |t| 18.
 
-Not run: the long run on GitHub Actions (hours) with the new certificates; another CPU; P-384, P-521, RSA 3072 and 4096. The long run is the
+Run on GitHub Actions, with the new certificates (2026-12-26 by hand, 2026-12-27 by schedule; one run of 4 hours each,
+the four scenarios of 3600 s): signing |t| 1.75, 1.43, 2.00, 2.73 and then 8.33, 7.61, 2.37, 2.32 (P-256 TLS 1.3 and 1.2, RSA 2048 TLS 1.3 and 1.2): all
+below 10, the P-256 ones of the second run above the 4.5 that is marked suspicious. **Both runs failed** on the self-test of the constant-time
+compare: |t| 122.77 and 157.37 (2.14 on 2026-12-20, 1.0 to 2.3 in four local runs of 20 s, two with Nim from the mirror image). The cause is not
+found. A CPU that differs from run to run is the suspect (the step "The runner" of `dudect.yml` now prints it, from 0.3.34 on); the
+threshold, the time and the scenario are not changed.
+
+Not run: the cause of that self-test result; another CPU; P-384, P-521, RSA 3072 and 4096. The long run is the
 result that counts.

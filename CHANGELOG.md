@@ -6,6 +6,17 @@ installed copies of one package by version alone, the first one it finds when tw
 commits with one version would let a program build against either. `tests/tversion.nim` checks
 that the version of the newest section is the one in `bearssl_tls.nimble`.
 
+## 0.3.34 (2026-12-27)
+
+No change of the API or of the code of the package: the dudect run says what it ran on.
+
+### Added
+- `tools/runner_info.py`, a step of `dudect.yml`: prints the CPU, the compiler and the kernel to the log and
+  to the step summary. Reason: the self-test `selftest-constant-time-compare` failed in both runs
+  of 2026-12-26 and 2026-12-27 (|t| 122 and 157; 2.14 on 2026-12-20, 1.0 to 2.3 in four local runs),
+  while the four signing scenarios passed; a CPU model that differs from run to run is the suspect,
+  not yet shown. No threshold, time or scenario is changed.
+
 ## 0.3.33 (2026-12-26)
 
 No change of the API or of the code of the package: nim-analyzer runs in CI.
