@@ -80,7 +80,7 @@ same check and also compares the tag with the version and the changelog.)
 
 It prints `Good "git" signature for 10708003+zystem@users.noreply.github.com with ED25519 key SHA256:lW4afK66UsIcTD4xXiwz2vutEsLvEYqYk+pTx+MuPHo`.
 A tag of the second maintainer prints `Good "git" signature for * with ED25519 key SHA256:CJ6sDaGpNVxXxgfEprcfe2dzmDGtEaJmmhc2vsnVSgU`: her line in
-`docs/allowed_signers` has the principal `*` (any name), so the key is what is checked, not a name. A key that is not in the
+`docs/allowed_signers` has the principal `*` (any name) and `namespaces="git"` (the key counts for Git signatures only), so the key is what is checked, not a name. A key that is not in the
 file prints `No principal matched.` and `git tag -v` exits 1. No tag has been signed with her key yet (2026-12-28): her first
 release is to be checked with this command before it is relied on.
 Without `gpg.ssh.allowedSignersFile`, `git tag -v` prints nothing about the signature: that does

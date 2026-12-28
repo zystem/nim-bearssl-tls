@@ -11,10 +11,10 @@ that the version of the newest section is the one in `bearssl_tls.nimble`.
 No change of the API or of the code of the package: the second maintainer's key may sign a release.
 
 ### Added
-- `docs/allowed_signers`: the SSH signing key of Juliesergienko, the second maintainer (SHA256:CJ6sDaGpNVxXxgfEprcfe2dzmDGtEaJmmhc2vsnVSgU), with the principal `*`;
+- `docs/allowed_signers`: the SSH signing key of Juliesergienko, the second maintainer (SHA256:CJ6sDaGpNVxXxgfEprcfe2dzmDGtEaJmmhc2vsnVSgU), with the principal `*` and `namespaces="git"` (the key is good for the signature of Git only, not for `ssh-keygen -Y sign` of a file);
   `docs/verifying-releases.md` lists it. `tools/check_tag.py` and the shared release workflow read this file, so a tag she signs passes
   the check. Run 2026-12-28 with a throwaway key: a listed key gives `Good "git" signature for *` (exit 0), an unlisted one
-  `No principal matched.` (exit 1). Not run: a tag signed with her own key.
+  `No principal matched.` (exit 1). A line with `namespaces="file"` gives `key is not permitted for use in signature namespace "git"` (exit 1). Not run: a tag signed with her own key.
 
 ## 0.3.34 (2026-12-27)
 
