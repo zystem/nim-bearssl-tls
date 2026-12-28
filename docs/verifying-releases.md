@@ -63,6 +63,7 @@ release. The keys:
 | Maintainer | Key | Fingerprint |
 |---|---|---|
 | `zystem` | `ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHPp5WWSw0xFjlzPEtln90NY8dc7MUvkun/14yTINPM/` | `SHA256:lW4afK66UsIcTD4xXiwz2vutEsLvEYqYk+pTx+MuPHo` |
+| `Juliesergienko` (added 2026-12-28) | `ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIB7KC9/qbsWxk9Uhvxkzbp0bP8tr60UZM7a+DdjtddsN` | `SHA256:CJ6sDaGpNVxXxgfEprcfe2dzmDGtEaJmmhc2vsnVSgU` |
 
 The key is also published on https://github.com/zystem.keys. A maintainer adds their own key here
 when they first make a release ([releasing.md](releasing.md)). To check a tag:
@@ -78,6 +79,10 @@ profile and with https://github.com/zystem.keys. `python3 -I tools/check_tag.py 
 same check and also compares the tag with the version and the changelog.)
 
 It prints `Good "git" signature for 10708003+zystem@users.noreply.github.com with ED25519 key SHA256:lW4afK66UsIcTD4xXiwz2vutEsLvEYqYk+pTx+MuPHo`.
+A tag of the second maintainer prints `Good "git" signature for * with ED25519 key SHA256:CJ6sDaGpNVxXxgfEprcfe2dzmDGtEaJmmhc2vsnVSgU`: her line in
+`docs/allowed_signers` has the principal `*` (any name) and `namespaces="git"` (the key counts for Git signatures only), so the key is what is checked, not a name. A key that is not in the
+file prints `No principal matched.` and `git tag -v` exits 1. No tag has been signed with her key yet (2026-12-28): her first
+release is to be checked with this command before it is relied on.
 Without `gpg.ssh.allowedSignersFile`, `git tag -v` prints nothing about the signature: that does
 not mean the tag is unsigned.
 
