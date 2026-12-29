@@ -31,7 +31,7 @@ jobs:
       # the mirror has 2.4.0 only: the oldest Nim still comes from nim-lang.org
       - name: Nim ${{ matrix.nim }} (nim-lang.org)
         if: matrix.nim != '2.4.0'
-        uses: jiro4989/setup-nim-action@08957181dc5baf5f8446497598f798020a03e66a # v2.5.1
+        uses: jiro4989/setup-nim-action@ffdfa74c59695df1548c2048caf44dc1c60220a3 # v2.5.2
         with:
           nim-version: ${{ matrix.nim }}
           repo-token: ${{ secrets.GITHUB_TOKEN }}
