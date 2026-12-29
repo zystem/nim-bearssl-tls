@@ -6,6 +6,16 @@ installed copies of one package by version alone, the first one it finds when tw
 commits with one version would let a program build against either. `tests/tversion.nim` checks
 that the version of the newest section is the one in `bearssl_tls.nimble`.
 
+## 0.3.36 (2026-12-29)
+
+No change of the API or of the code of the package: Renovate no longer waits for Monday.
+
+### Changed
+- `renovate.json`: the `schedule` (`before 6am on monday`) is removed. It was set while the BearSSL release was not out;
+  that release (v0.7.0) is made, so the updates need not wait. The self-hosted Renovate runs every hour, so a pull request
+  for a new version opens within the hour. `timezone` and `prConcurrentLimit` (5) stay; the nim-bearssl pin still needs the
+  approval on the dependency dashboard. The file is valid JSON; `renovate-config-validator`: not run.
+
 ## 0.3.35 (2026-12-28)
 
 No change of the API or of the code of the package: the second maintainer's key may sign a release.
