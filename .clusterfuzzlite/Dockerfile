@@ -4,7 +4,7 @@
 # (glibc) image is the one that runs on this builder, the Alpine one does not.
 FROM ghcr.io/zystem/nim-upstream:2.4.4@sha256:b1a122dab489df93c0d16aaf3875933f756f8241e3e4932296d7727b26b0a127 AS nim
 
-FROM gcr.io/oss-fuzz-base/base-builder@sha256:5c9ca0aedf9137c79c36219a47904393c3a0dcfd9ac3ae0d6cefd47a69ce482b
+FROM gcr.io/oss-fuzz-base/base-builder@sha256:2746059e813327461cb39b5002d7297e9ee6a7294c8de4413102db192a5b8d5f
 
 COPY --from=nim /opt/nim /opt/nim
 ENV PATH="/opt/nim/bin:${PATH}"
