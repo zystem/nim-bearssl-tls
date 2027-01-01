@@ -6,6 +6,18 @@ installed copies of one package by version alone, the first one it finds when tw
 commits with one version would let a program build against either. `tests/tversion.nim` checks
 that the version of the newest section is the one in `bearssl_tls.nimble`.
 
+## 0.3.37 (2027-01-01)
+
+No change of the API or of the code of the package: the Dependency Review check is the shared workflow of zystem/ci.
+
+### Changed
+- `.github/workflows/dependency-review.yml` calls `dependency-review.yml` of zystem/ci v0.1.7 (`c67981f…`) instead of
+  running `actions/dependency-review-action` itself. The severity (`high`) and the license list are the same, passed as inputs.
+  The shared one writes no summary comment (it has no `pull-requests: write`); ours did not either. Its required check
+  is named `dependency-review / dependency-review`, not `Dependency Review`: the branch rules need the new name.
+  Run before this change: the dependency graph of the repository answers (`dependency-graph/sbom`). Not run: the shared workflow
+  on this repository (it ran only on the pull request of zystem/ci itself until this one).
+
 ## 0.3.36 (2026-12-29)
 
 No change of the API or of the code of the package: Renovate no longer waits for Monday.
