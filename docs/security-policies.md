@@ -12,7 +12,7 @@ Every pull request to `main` runs, and branch protection on `main` requires them
 |---|---|---|
 | `CI result` | `ci.yml` | any failure of: the tests with Nim 2.2.12 and 2.4.0 (plain and `-std=c99`), the tests under ASan, UBSan and LSan, `nimble lint` (any warning or style finding), statement coverage under 80% |
 | `dco / Signed-off-by` | `dco.yml` (the shared workflow of zystem/ci) | a commit without `Signed-off-by:` |
-| `Dependency Review` | `dependency-review.yml` | a dependency with a known High or Critical vulnerability, or a license outside the list below |
+| `dependency-review / dependency-review` | `dependency-review.yml` (shared, zystem/ci) | a dependency with a known High or Critical vulnerability, or a license outside the list below |
 | `Analyze (c-cpp)` | `codeql.yml` | CodeQL's findings in gtls.c are reported in the repository's code-scanning page |
 
 Scorecard (`scorecard.yml`) runs weekly and on every push to `main`.
