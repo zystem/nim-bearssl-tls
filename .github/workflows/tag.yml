@@ -38,6 +38,6 @@ jobs:
     needs: [ci, check]
     permissions:
       contents: write          # the release, with no files
-    uses: zystem/ci/.github/workflows/release-library.yml@3a8d3bd4747eab42f1785230e85e97cf49d3f1ce # v0.1.4
+    uses: zystem/ci/.github/workflows/release-library.yml@c67981f49812c00dd958b433df9c6ef9ec0dbc01 # v0.1.7
     with:
       allowed-signers: docs/allowed_signers
